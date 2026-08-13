@@ -1,0 +1,9 @@
+{
+  "name": "TEW Scout v3",
+  "short_name": "TEW Scout",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#8d0d12",
+  "description": "Ruthless Aggression-inspired TEW scouting, roster, creative and booking assistant."
+}

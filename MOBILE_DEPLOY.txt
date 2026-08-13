@@ -1,0 +1,24 @@
+TEW Scout v3.0 — GitHub Pages deployment
+
+1. Create a GitHub repository named tew-scout.
+2. Upload these files to the ROOT of the repository:
+   index.html
+   manifest.json
+   sw.js
+   .nojekyll
+   README.md
+3. Commit to the main branch.
+4. Repository Settings > Pages.
+5. Build and deployment > Source: Deploy from a branch.
+6. Branch: main. Folder: /(root). Save.
+7. Open the GitHub Pages site in Safari.
+8. Safari Share > Add to Home Screen.
+
+IMPORTANT DATA NOTE
+Browser localStorage is tied to the site/origin.
+Before switching from an existing working copy to the GitHub Pages URL:
+- Open the old working copy.
+- Company > Backup / Restore > Export Backup.
+- After the GitHub Pages version is live, open it and Import Backup.
+
+Worker/save data stays in browser storage unless you explicitly export it.

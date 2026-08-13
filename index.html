@@ -1,0 +1,1511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08101d">
+<link rel="manifest" href="manifest.json">
+<title>TEW Scout v3.0</title>
+<style>
+:root{
+ --bg:#050505; --panel:#0d0d0f; --panel2:#151518; --line:#3d3d42; --text:#f5f5f5;
+ --muted:#a6a6aa; --red:#d71920; --red2:#8d0d12; --silver:#d7d7d9; --chrome:#8e8e94;
+ --good:#65d46e; --warn:#f0b429; --bad:#ff4b55; --chip:#1a1a1e;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{
+ margin:0;color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+ min-height:100vh;
+ background:
+   linear-gradient(135deg,rgba(215,25,32,.10) 0 8%,transparent 8% 18%,rgba(255,255,255,.025) 18% 19%,transparent 19% 100%),
+   radial-gradient(circle at 90% -8%,rgba(215,25,32,.28),transparent 25rem),
+   linear-gradient(180deg,#080808,#020202 52%,#080808);
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;opacity:.11;z-index:-1;
+ background:repeating-linear-gradient(115deg,transparent 0 24px,#fff 25px,transparent 26px 52px);
+}
+.app{max-width:1120px;margin:0 auto;padding:12px 10px 105px}
+header{
+ display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0 12px;
+ padding:13px 12px;border:1px solid #4e4e52;border-left:5px solid var(--red);
+ background:linear-gradient(105deg,#050505 0 53%,#171719 53% 74%,#070707 74%);
+ box-shadow:0 8px 28px rgba(0,0,0,.5), inset 0 1px rgba(255,255,255,.05);
+}
+h1{margin:0;font-size:24px;letter-spacing:-.6px;text-transform:uppercase;font-style:italic}
+.sub{font-size:10px;color:#bbb;margin-top:3px;text-transform:uppercase;letter-spacing:.12em;font-weight:800}
+.brand-pill{
+ font-size:10px;font-weight:950;border:1px solid #65656a;background:linear-gradient(180deg,#303034,#101012);
+ padding:7px 9px;border-radius:2px;color:#fff;text-transform:uppercase;letter-spacing:.06em;
+}
+.ra-banner{
+ padding:9px 10px;border:1px solid #5b5b61;background:linear-gradient(100deg,#18181b,#303034 45%,#0b0b0d 45% 70%,#7e080d 70%);
+ text-transform:uppercase;font-size:10px;letter-spacing:.16em;font-weight:950;margin-bottom:10px;
+}
+.nav{
+ display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin-bottom:11px;position:sticky;top:0;z-index:12;
+ padding:6px 0;background:linear-gradient(180deg,#050505 78%,transparent);
+}
+.tab{
+ border:1px solid #424247;border-bottom:2px solid #1d1d20;background:linear-gradient(180deg,#1b1b1f,#0d0d0f);
+ color:#cacacd;border-radius:2px;padding:9px 3px;font-size:10px;font-weight:950;cursor:pointer;text-transform:uppercase;
+ letter-spacing:.03em;
+}
+.tab.active{color:#fff;background:linear-gradient(180deg,#e01a22,#8e0b10);border-color:#ff5a60;box-shadow:0 0 18px rgba(215,25,32,.22)}
+.card{
+ position:relative;background:linear-gradient(180deg,rgba(20,20,23,.98),rgba(8,8,10,.98));
+ border:1px solid #3f3f44;border-radius:4px;padding:13px;margin-bottom:10px;
+ box-shadow:0 14px 32px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.035);
+ overflow:hidden;
+}
+.card:before{content:"";position:absolute;left:0;top:0;width:88px;height:3px;background:var(--red)}
+.card h2{
+ font-size:15px;margin:0 0 11px;text-transform:uppercase;font-style:italic;letter-spacing:.04em;
+ border-bottom:1px solid #2c2c31;padding-bottom:8px;
+}
+.card h3{font-size:12px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.05em}
+.grid{display:grid;gap:8px}.grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:repeat(3,1fr)}
+label{display:block;color:#adadb2;font-size:10px;font-weight:950;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+input,select{
+ width:100%;background:#09090b;color:#fff;border:1px solid #45454b;border-radius:2px;padding:10px 9px;
+ font-size:16px;outline:none;
+}
+input:focus,select:focus{border-color:#e13a40;box-shadow:0 0 0 2px rgba(215,25,32,.15)}
+.help{color:var(--muted);font-size:11px;line-height:1.5}
+.btn{
+ border:1px solid #505056;background:linear-gradient(180deg,#242429,#111114);color:#fff;border-radius:2px;
+ padding:10px 11px;font-weight:950;cursor:pointer;text-transform:uppercase;font-size:11px;letter-spacing:.025em;
+}
+.btn.primary{border-color:#ff4a51;background:linear-gradient(180deg,#e71d25,#8b090e);box-shadow:inset 0 1px rgba(255,255,255,.2)}
+.btn.good{border-color:#2d7633;background:linear-gradient(180deg,#1d5323,#102d14);color:#c7ffd0}
+.btn.small{padding:6px 7px;font-size:9px}.btn.block{width:100%}
+.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.spacer{flex:1}
+.hidden{display:none!important}
+.section-title{
+ font-size:10px;color:#c6c6c9;font-weight:950;letter-spacing:.12em;text-transform:uppercase;margin:14px 0 7px;
+ border-left:3px solid var(--red);padding-left:7px;
+}
+.badge{
+ display:inline-flex;align-items:center;padding:5px 7px;border:1px solid #44444a;border-radius:2px;
+ background:linear-gradient(180deg,#242428,#121214);font-size:9px;font-weight:950;margin:2px 2px 2px 0;
+ text-transform:uppercase;letter-spacing:.03em;
+}
+.badge.good{border-color:#28652d;background:#112915;color:#bdf7c5}
+.badge.warn{border-color:#805d17;background:#2a210d;color:#ffdc82}
+.badge.bad{border-color:#9e2229;background:#331013;color:#ffb9bd}
+.attr-head,.attr-row{display:grid;grid-template-columns:minmax(110px,1.25fr) 1fr 1fr;gap:7px;align-items:center}
+.attr-head{font-size:9px;color:var(--muted);font-weight:950;padding:0 3px 6px;text-transform:uppercase}.attr-row{margin-bottom:7px}
+.attr-name{font-size:11px;font-weight:900}.attr-row input{padding:8px 7px;font-size:15px}
+.slider-row{display:grid;grid-template-columns:1.35fr 1.3fr 42px;gap:8px;align-items:center;margin:8px 0}
+.slider-row input[type=range]{padding:0;border:none}.slider-value{text-align:right;font-weight:950;font-size:11px}
+.hero{display:grid;grid-template-columns:1.08fr .92fr;gap:8px}
+.scorebox{
+ background:linear-gradient(125deg,#260609,#0b0b0d 55%,#28282c);border:1px solid #6c2d31;border-radius:3px;padding:14px;
+ box-shadow:inset 0 0 30px rgba(215,25,32,.08);
+}
+.big{font-size:44px;line-height:1;font-weight:950;letter-spacing:-2px;font-style:italic}
+.range{font-size:11px;color:#d1d1d4;margin-top:6px}
+.metric-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.metric{background:linear-gradient(180deg,#151518,#09090b);border:1px solid #38383d;border-radius:2px;padding:9px}
+.metric .k{font-size:9px;color:var(--muted);font-weight:900;text-transform:uppercase}.metric .v{font-size:18px;font-weight:950;margin-top:3px}
+.confbar,.bar{height:7px;background:#060608;border:1px solid #29292d;border-radius:1px;overflow:hidden}
+.confbar>div{height:100%;background:linear-gradient(90deg,#b11117,#f0b429,#58c965)}
+.bar>div{height:100%;background:linear-gradient(90deg,#8d0d12,#e61f27)}
+.prob{display:grid;grid-template-columns:122px 1fr 42px;gap:7px;align-items:center;margin:7px 0;font-size:11px}
+.actions{position:sticky;bottom:8px;z-index:15;display:grid;grid-template-columns:1fr .55fr;gap:6px;margin-top:11px}
+.list{padding-left:18px;margin:5px 0;color:#dedee1;font-size:11px;line-height:1.6}
+.callout{border:1px solid #44444a;border-left:4px solid var(--red);background:#0c0c0f;border-radius:2px;padding:11px;line-height:1.5;font-size:11px}
+.callout strong{color:#fff}
+.roster-item{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 0;border-bottom:1px solid #29292e}.roster-item:last-child{border-bottom:0}
+.roster-name{font-weight:950;text-transform:uppercase;font-style:italic}.roster-meta{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.4}.roster-score{font-size:23px;font-weight:950;text-align:right;color:#fff}
+.rank{display:grid;grid-template-columns:27px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #2b2b30}.rank:last-child{border-bottom:0}
+.ranknum{font-size:11px;color:#aaa;font-weight:950}.rankval{font-weight:950;color:#fff}
+.need{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid #2b2b30}.need:last-child{border-bottom:0}
+.dot{width:9px;height:9px;border-radius:1px;margin-top:4px;background:#666}.dot.good{background:#58c965}.dot.warn{background:#e8aa25}.dot.bad{background:#ed343c}
+.team-result,.decision-card{padding:11px;border-radius:2px;background:linear-gradient(180deg,#111114,#09090b);border:1px solid #3e3e44;margin-top:9px}
+.champ-card{padding:10px;border:1px solid #3e3e44;border-radius:2px;background:#0b0b0e;margin-bottom:8px}
+.decision-card.danger{border-left:4px solid var(--bad)}
+.decision-card.success{border-left:4px solid var(--good)}
+.decision-card.warning{border-left:4px solid var(--warn)}
+.decision-title{font-size:12px;font-weight:950;text-transform:uppercase;font-style:italic}
+.decision-score{font-size:28px;font-weight:950;font-style:italic;line-height:1}
+.save-slot{padding:10px 0;border-bottom:1px solid #2b2b30}.save-slot:last-child{border-bottom:0}
+.empty{text-align:center;padding:22px 8px;color:var(--muted);font-size:11px}
+.footer{font-size:9px;color:#737378;text-align:center;margin-top:15px;text-transform:uppercase;letter-spacing:.07em}
+@media(max-width:700px){
+ .grid.three{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.nav{grid-template-columns:repeat(4,1fr)}
+ .tab{font-size:9px;padding:8px 2px}.big{font-size:40px}.app{padding-left:8px;padding-right:8px}
+ .card{padding:10px}.prob{grid-template-columns:103px 1fr 38px}.slider-row{grid-template-columns:1.15fr 1fr 35px}
+ header{padding:11px 9px}h1{font-size:21px}
+}
+
+.tool-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.compare-grid{display:grid;grid-template-columns:1fr 90px 1fr;gap:7px;align-items:center}
+.compare-mid{text-align:center;font-size:9px;color:var(--muted);text-transform:uppercase;font-weight:950}
+.score-line{display:grid;grid-template-columns:1fr auto;gap:8px;padding:6px 0;border-bottom:1px solid #29292e}
+.score-line:last-child{border-bottom:0}
+.segment{border:1px solid #3e3e44;border-left:4px solid var(--red);padding:10px;margin:7px 0;background:#0b0b0e}
+.segment-time{font-size:9px;color:#c7c7ca;text-transform:uppercase;font-weight:950;letter-spacing:.06em}
+.segment-title{font-size:12px;font-weight:950;text-transform:uppercase;font-style:italic;margin-top:2px}
+.segment-notes{font-size:10px;color:var(--muted);line-height:1.45;margin-top:3px}
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.podium>div{background:#0b0b0e;border:1px solid #3e3e44;padding:9px;text-align:center}
+.micro{font-size:9px;color:var(--muted);line-height:1.4}
+@media(max-width:700px){.tool-grid{grid-template-columns:1fr}.compare-grid{grid-template-columns:1fr}.compare-mid{display:none}.podium{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div><h1>TEW Scout <span style="color:var(--red)">v3.0</span></h1><div class="sub">Ruthless front-office intelligence</div></div>
+ <div class="brand-pill" id="headerCompany">No company set</div>
+</header>
+
+<div class="ra-banner">Scout • Rank • Push • Build • Cut</div>
+<nav class="nav">
+ <button class="tab active" data-tab="analyzer">Analyzer</button>
+ <button class="tab" data-tab="roster">Roster</button>
+ <button class="tab" data-tab="gm">War Room</button>
+ <button class="tab" data-tab="creative">Creative</button>
+ <button class="tab" data-tab="talent">Talent</button>
+ <button class="tab" data-tab="teams">Teams</button>
+ <button class="tab" data-tab="stables">Stables</button>
+ <button class="tab" data-tab="weekly">Weekly</button>
+ <button class="tab" data-tab="company">Company</button>
+</nav>
+
+<section id="view-analyzer">
+ <div class="card">
+  <h2>Worker</h2>
+  <div class="grid two">
+   <div><label>Name</label><input id="name" placeholder="Worker name"></div>
+   <div><label>Age</label><input id="age" type="number" min="16" max="80" value="28"></div>
+  </div>
+  <div class="grid two" style="margin-top:9px">
+   <div><label>Disposition</label><select id="disposition"><option>Babyface</option><option>Heel</option><option>Either</option></select></div>
+   <div><label>Primary Division</label><select id="division"><option>Singles</option><option>Tag</option><option>Flexible</option></select></div>
+  </div>
+  <div class="grid two" style="margin-top:9px">
+   <div><label>Brand</label><select id="brand"><option>RAW</option><option>SmackDown</option><option selected>Unassigned</option></select></div>
+   <div><label>Gender</label><select id="gender"><option>Male</option><option>Female</option><option selected>Unspecified</option></select></div>
+  </div>
+  <div style="margin-top:9px">
+   <label>Current Card Position</label>
+   <select id="currentPush">
+    <option selected>Unknown</option><option>Enhancement</option><option>Undercard</option><option>Lower Midcard</option>
+    <option>Midcard</option><option>Upper Midcard</option><option>Main Event</option><option>Franchise / World Champion</option>
+   </select>
+  </div>
+  <div class="help" style="margin-top:8px">Exact attribute? Enter the same Low and High. Scouted range? Enter exactly what TEW shows.</div>
+ </div>
+
+ <div class="card">
+  <h2>Scouted Attributes</h2>
+  <div class="attr-head"><div>Attribute</div><div>Low</div><div>High</div></div>
+  <div id="attributes"></div>
+  <button id="fillSample" class="btn block">Load sample prospect</button>
+ </div>
+
+ <div class="actions">
+  <button id="analyzeBtn" class="btn primary">Analyze Worker</button>
+  <button id="clearBtn" class="btn">Clear</button>
+ </div>
+
+ <div id="results" class="hidden"></div>
+</section>
+
+<section id="view-roster" class="hidden">
+ <div class="card">
+  <div class="row"><h2 style="margin:0">Roster Board</h2><div class="spacer"></div><select id="rosterSort" style="width:auto;font-size:12px;padding:7px 8px"><option value="company">Company Value</option><option value="talent">Talent</option><option value="potential">Potential</option><option value="singles">Singles</option><option value="tag">Tag</option><option value="confidence">Confidence</option><option value="age">Age</option></select></div>
+  <div class="grid two" style="margin-top:10px">
+   <div><label>Brand</label><select id="rosterBrandFilter"><option value="All">All Brands</option><option>RAW</option><option>SmackDown</option><option>Unassigned</option></select></div>
+   <div><label>Roster</label><select id="rosterGenderFilter"><option value="All">All</option><option>Male</option><option>Female</option><option>Unspecified</option></select></div>
+  </div>
+  <div class="row" style="margin-top:8px">
+   <button class="btn small" onclick="setRosterFilters('RAW','Male')">RAW Men</button>
+   <button class="btn small" onclick="setRosterFilters('RAW','Female')">RAW Women</button>
+   <button class="btn small" onclick="setRosterFilters('SmackDown','Male')">SD Men</button>
+   <button class="btn small" onclick="setRosterFilters('SmackDown','Female')">SD Women</button>
+  </div>
+  <div id="rosterList"></div>
+ </div>
+</section>
+
+<section id="view-gm" class="hidden">
+ <div class="card">
+  <h2>War Room</h2>
+  <div id="gmSummary" class="help">Save several workers to unlock roster analysis.</div>
+ </div>
+ <div class="card"><h2>Release Candidates</h2><div class="help">Confidence-aware cuts: uncertain prospects and high-upside workers get protected.</div><div id="releaseList"></div></div>
+ <div class="card"><h2>Underrated</h2><div class="help">Workers whose modeled card position is above the position you are currently giving them.</div><div id="underratedList"></div></div>
+ <div class="card"><h2>Overrated</h2><div class="help">Workers being pushed above their modeled current value. This is a booking flag—not an automatic release recommendation.</div><div id="overratedList"></div></div>
+ <div class="card"><h2>Roster Needs</h2><div id="needsList"></div></div>
+ <div class="card"><h2>Championship Board</h2><div id="champBoard"></div></div>
+</section>
+
+
+<section id="view-creative" class="hidden">
+ <div class="card">
+  <h2>Feud Builder</h2>
+  <div class="grid two">
+   <div><label>Worker A</label><select id="feudA"></select></div>
+   <div><label>Worker B</label><select id="feudB"></select></div>
+  </div>
+  <button id="feudBtn" class="btn primary block" style="margin-top:9px">Build Feud</button>
+  <div id="feudResult"></div>
+ </div>
+
+ <div class="tool-grid">
+  <div class="card">
+   <h2>Match Quality Predictor</h2>
+   <div class="grid two"><div><label>Worker A</label><select id="matchA"></select></div><div><label>Worker B</label><select id="matchB"></select></div></div>
+   <button id="matchBtn" class="btn block" style="margin-top:8px">Predict Match</button><div id="matchResult"></div>
+  </div>
+  <div class="card">
+   <h2>Promo Segment Predictor</h2>
+   <div class="grid two"><div><label>Worker A</label><select id="promoA"></select></div><div><label>Worker B</label><select id="promoB"></select></div></div>
+   <button id="promoBtn" class="btn block" style="margin-top:8px">Predict Promo</button><div id="promoResult"></div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>Book This Worker</h2>
+  <div class="grid two"><div><label>Worker</label><select id="bookWorker"></select></div><div><label>Goal</label><select id="bookGoal"><option>Build Momentum</option><option>Title Chase</option><option>Get Over</option><option>Put Someone Over</option><option>Fresh Feud</option></select></div></div>
+  <button id="bookWorkerBtn" class="btn primary block" style="margin-top:9px">Generate Booking Plan</button>
+  <div id="bookWorkerResult"></div>
+ </div>
+
+ <div class="card">
+  <h2>Title Picture Planner</h2>
+  <div class="grid three">
+   <div><label>Title Name</label><input id="titleName" placeholder="World Heavyweight Championship"></div>
+   <div><label>Brand</label><select id="titleBrand"><option>RAW</option><option>SmackDown</option></select></div>
+   <div><label>Roster</label><select id="titleGender"><option>Male</option><option>Female</option></select></div>
+  </div>
+  <div class="grid two" style="margin-top:8px">
+   <div><label>Type</label><select id="titleType"><option>World</option><option>Secondary</option><option>Tag</option></select></div>
+   <div><label>Current Champion</label><select id="titleChampion"></select></div>
+  </div>
+  <button id="addTitleBtn" class="btn primary block" style="margin-top:9px">Add / Update Title</button>
+  <div id="titlePlanner"></div>
+ </div>
+</section>
+
+<section id="view-talent" class="hidden">
+ <div class="card">
+  <h2>Brand Balance / Draft Room</h2>
+  <div id="brandBalance"></div>
+ </div>
+
+ <div class="tool-grid">
+  <div class="card">
+   <h2>Worker Comparison</h2>
+   <div class="grid two"><div><label>Worker A</label><select id="compareA"></select></div><div><label>Worker B</label><select id="compareB"></select></div></div>
+   <button id="compareBtn" class="btn block" style="margin-top:8px">Compare</button><div id="compareResult"></div>
+  </div>
+  <div class="card">
+   <h2>Trade / Talent Exchange</h2>
+   <div class="grid two"><div><label>Send</label><select id="tradeA"></select></div><div><label>Receive</label><select id="tradeB"></select></div></div>
+   <button id="tradeBtn" class="btn block" style="margin-top:8px">Evaluate Exchange</button><div id="tradeResult"></div>
+  </div>
+ </div>
+
+ <div class="card"><h2>Depth Chart</h2><div id="depthChart"></div></div>
+ <div class="card"><h2>Roster Scarcity</h2><div class="help">Workers gain strategic value when they fill a role their brand/roster group lacks.</div><div id="scarcityBoard"></div></div>
+
+ <div class="tool-grid">
+  <div class="card"><h2>Breakout Candidates</h2><div id="breakoutBoard"></div></div>
+  <div class="card"><h2>Decline Watch</h2><div id="declineBoard"></div></div>
+  <div class="card"><h2>Gatekeeper Finder</h2><div id="gatekeeperBoard"></div></div>
+  <div class="card"><h2>Veteran Mentor Finder</h2><div id="mentorBoard"></div></div>
+ </div>
+
+ <div class="card"><h2>Prospect Development Plans</h2><div id="prospectBoard"></div></div>
+ <div class="card"><h2>Booking Risk Board</h2><div id="riskBoard"></div></div>
+
+ <div class="card">
+  <h2>Talent Market / Contract Value</h2>
+  <div class="grid three">
+   <div><label>Name</label><input id="faName" placeholder="Free agent"></div>
+   <div><label>Age</label><input id="faAge" type="number" value="28"></div>
+   <div><label>Asking / Month</label><input id="faAsk" type="number" value="25000"></div>
+  </div>
+  <div class="grid three" style="margin-top:8px">
+   <div><label>Company Value Est.</label><input id="faCompany" type="number" value="80"></div>
+   <div><label>Potential</label><input id="faPotential" type="number" value="84"></div>
+   <div><label>Popularity</label><input id="faPop" type="number" value="70"></div>
+  </div>
+  <div class="grid three" style="margin-top:8px">
+   <div><label>Star Power</label><input id="faStar" type="number" value="78"></div>
+   <div><label>In-Ring</label><input id="faRing" type="number" value="80"></div>
+   <div><label>Entertainment</label><input id="faEnt" type="number" value="76"></div>
+  </div>
+  <div class="grid two" style="margin-top:8px">
+   <div><label>Gender</label><select id="faGender"><option>Male</option><option>Female</option></select></div>
+   <div><label>Target Brand</label><select id="faBrand"><option>RAW</option><option>SmackDown</option><option>Best Fit</option></select></div>
+  </div>
+  <button id="addFreeAgentBtn" class="btn primary block" style="margin-top:9px">Add Candidate</button>
+  <div id="freeAgentBoard"></div>
+ </div>
+</section>
+
+<section id="view-teams" class="hidden">
+ <div class="card">
+  <h2>Tag Team Builder</h2>
+  <div class="grid two">
+   <div><label>Worker A</label><select id="teamA"></select></div>
+   <div><label>Worker B</label><select id="teamB"></select></div>
+  </div>
+  <button id="teamBtn" class="btn primary block" style="margin-top:10px">Evaluate Team</button>
+  <div id="teamResult"></div>
+ </div>
+ <div class="card"><h2>Best Pairings</h2><div id="pairings"></div></div>
+ <div class="card">
+  <h2>Tag Team Breakup Analyzer</h2>
+  <div class="grid two"><div><label>Partner A</label><select id="breakupA"></select></div><div><label>Partner B</label><select id="breakupB"></select></div></div>
+  <button id="breakupBtn" class="btn block" style="margin-top:8px">Keep Together or Split?</button>
+  <div id="breakupResult"></div>
+ </div>
+</section>
+
+<section id="view-stables" class="hidden">
+ <div class="card">
+  <h2>Stable Lab</h2>
+  <div class="grid two">
+   <div><label>Brand</label><select id="stableBrand"><option>RAW</option><option>SmackDown</option></select></div>
+   <div><label>Alignment</label><select id="stableAlignment"><option value="Heel">Heel</option><option value="Babyface">Babyface</option><option value="Mixed">Mixed</option></select></div>
+  </div>
+  <div class="grid two" style="margin-top:8px">
+   <div><label>Roster Group</label><select id="stableGender"><option value="Mixed">Mixed</option><option>Male</option><option>Female</option></select></div>
+   <div><label>Stable Size</label><select id="stableSize"><option>3</option><option selected>4</option><option>5</option></select></div>
+  </div>
+  <div style="margin-top:8px"><label>Anchor / Leader</label><select id="stableAnchor"><option value="auto">Auto-select leader</option></select></div>
+  <button id="stableBtn" class="btn primary block" style="margin-top:10px">Generate Stable Ideas</button>
+ </div>
+ <div class="card">
+  <h2>Recommended Stables</h2>
+  <div id="stableResults"></div>
+ </div>
+ <div class="card">
+  <h2>Stable Rivalry Builder</h2>
+  <div class="grid three">
+   <div><label>Brand</label><select id="rivalryBrand"><option>RAW</option><option>SmackDown</option></select></div>
+   <div><label>Leader A</label><select id="rivalryA"></select></div>
+   <div><label>Leader B</label><select id="rivalryB"></select></div>
+  </div>
+  <button id="rivalryBtn" class="btn primary block" style="margin-top:8px">Build Faction Rivalry</button>
+  <div id="rivalryResult"></div>
+ </div>
+</section>
+
+
+<section id="view-weekly" class="hidden">
+ <div class="card">
+  <h2>Weekly Booking Assistant</h2>
+  <div class="grid three">
+   <div><label>Brand</label><select id="weeklyBrand"><option>RAW</option><option>SmackDown</option></select></div>
+   <div><label>Show Length</label><select id="weeklyLength"><option value="120">2 Hours</option><option value="180">3 Hours</option></select></div>
+   <div><label>Weeks Until PLE</label><input id="weeklyWeeks" type="number" min="1" max="12" value="4"></div>
+  </div>
+  <div class="grid two" style="margin-top:8px">
+   <div><label>Show Emphasis</label><select id="weeklyEmphasis"><option>Balanced</option><option>Story Heavy</option><option>Match Heavy</option><option>Build New Stars</option></select></div>
+   <div><label>Main Event Roster</label><select id="weeklyGender"><option value="Any">Any</option><option>Male</option><option>Female</option></select></div>
+  </div>
+  <button id="weeklyBtn" class="btn primary block" style="margin-top:9px">Book This Week</button>
+  <div id="weeklyResult"></div>
+ </div>
+
+ <div class="card">
+  <h2>Push Tracker</h2>
+  <div class="grid two">
+   <button id="recordSnapshotBtn" class="btn primary">Record Roster Snapshot</button>
+   <select id="historyWorker"></select>
+  </div>
+  <div id="historyResult"></div>
+ </div>
+</section>
+
+<section id="view-company" class="hidden">
+ <div class="card">
+  <h2>Company Profile</h2>
+  <div class="grid two">
+   <div><label>Company Name</label><input id="companyName" placeholder="Your promotion"></div>
+   <div><label>Company Size</label><select id="companySize"><option value="tiny">Tiny / Local</option><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option><option value="major">Major</option></select></div>
+  </div>
+  <div class="grid two" style="margin-top:9px">
+   <div><label>Main Region</label><input id="companyRegion" placeholder="e.g. Tri State"></div>
+   <div><label>Target Roster Size</label><input id="rosterTarget" type="number" min="8" max="250" value="40"></div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>What Your Company Values</h2>
+  <div class="help">These weights turn raw talent into <strong>Company Value</strong>. 1 = barely matters, 10 = central to your product.</div>
+  <div id="companyWeights" style="margin-top:10px"></div>
+ </div>
+
+ <div class="card">
+  <h2>Booking Philosophy</h2>
+  <div class="grid two">
+   <div><label>Age / Upside Priority</label><select id="agePriority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>
+   <div><label>Popularity Importance</label><select id="popPriority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>
+  </div>
+  <div class="grid two" style="margin-top:9px">
+   <div><label>Push Aggressiveness</label><select id="pushAggression"><option value="patient">Patient</option><option value="balanced" selected>Balanced</option><option value="aggressive">Aggressive</option></select></div>
+   <div><label>Tag Division Importance</label><select id="tagPriority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>
+  </div>
+  <button id="saveCompany" class="btn primary block" style="margin-top:11px">Save Company Profile</button>
+ </div>
+ <div class="card">
+  <h2>Career Saves</h2>
+  <div class="help">The app still auto-saves the active company. These buttons create named snapshots so you can keep multiple companies/careers safely.</div>
+  <div class="grid two" style="margin-top:9px">
+   <button id="saveProgress" class="btn primary">Save Progress</button>
+   <button id="newCompany" class="btn">Start New Company</button>
+  </div>
+  <div id="saveSlots" style="margin-top:10px"></div>
+ </div>
+ <div class="card">
+  <h2>Backup / Restore</h2>
+  <div class="help">Use this before moving TEW Scout to a different URL/device. It includes the active roster, company profile, and all named career saves.</div>
+  <div class="grid two" style="margin-top:9px">
+   <button id="exportBackup" class="btn">Export Backup</button>
+   <button id="importBackupBtn" class="btn">Import Backup</button>
+  </div>
+  <input id="importBackupFile" type="file" accept="application/json,.json" class="hidden">
+ </div>
+</section>
+
+<div class="footer">TEW Scout v3.0 · Assistant GM suite · scouting ranges remain uncertainty-aware</div>
+</div>
+
+<script>
+const ATTRS=[
+ ["popularity","Popularity"],["psychology","Psychology"],["basics","Basics"],["selling","Selling"],
+ ["consistency","Consistency"],["safety","Safety"],["stamina","Stamina"],["brawling","Brawling"],
+ ["technical","Technical"],["aerial","Aerial"],["charisma","Charisma"],["microphone","Microphone"],
+ ["acting","Acting"],["starQuality","Star Quality"],["menace","Menace"],["sexAppeal","Sex Appeal"]
+];
+const COMPANY_WEIGHT_FIELDS=[
+ ["inRing","In-ring wrestling"],["entertainment","Entertainment"],["star","Star quality / presence"],
+ ["psychology","Psychology"],["popularity","Popularity"],["youth","Youth / upside"],["reliability","Safety / reliability"]
+];
+const DEFAULT_COMPANY={
+ name:"My Promotion",size:"medium",region:"",rosterTarget:40,agePriority:"medium",popPriority:"medium",
+ pushAggression:"balanced",tagPriority:"medium",
+ weights:{inRing:8,entertainment:7,star:7,psychology:8,popularity:6,youth:6,reliability:5}
+};
+const SAMPLE={
+ popularity:[55,68],psychology:[70,86],basics:[76,88],selling:[65,81],consistency:[72,86],safety:[74,88],stamina:[72,86],
+ brawling:[60,76],technical:[82,94],aerial:[42,60],charisma:[71,87],microphone:[58,74],acting:[62,78],starQuality:[80,92],
+ menace:[58,72],sexAppeal:[66,80]
+};
+
+function clamp(x,a=0,b=100){return Math.max(a,Math.min(b,x))}
+function avg(a){return a.reduce((s,x)=>s+x,0)/Math.max(1,a.length)}
+function pctile(arr,p){const s=[...arr].sort((a,b)=>a-b),i=(s.length-1)*p,l=Math.floor(i),h=Math.ceil(i);return l===h?s[l]:s[l]+(s[h]-s[l])*(i-l)}
+function fmt(x){return Math.round(x)}
+function sample(lo,hi){return lo+Math.random()*(hi-lo)}
+function getCompany(){return JSON.parse(localStorage.getItem("tewScoutCompany")||JSON.stringify(DEFAULT_COMPANY))}
+function setCompany(c){localStorage.setItem("tewScoutCompany",JSON.stringify(c))}
+function migrateRosterData(r){
+ return (r||[]).map(x=>({...x,brand:x.brand||"Unassigned",gender:x.gender||"Unspecified",currentPush:x.currentPush||"Unknown"}));
+}
+function getRoster(){
+ const r=migrateRosterData(JSON.parse(localStorage.getItem("tewScoutRosterV2")||"[]"));
+ localStorage.setItem("tewScoutRosterV2",JSON.stringify(r));
+ return r;
+}
+function setRoster(r){localStorage.setItem("tewScoutRosterV2",JSON.stringify(migrateRosterData(r)))}
+function getTitles(){return JSON.parse(localStorage.getItem("tewScoutTitlesV3")||"[]")}
+function setTitles(x){localStorage.setItem("tewScoutTitlesV3",JSON.stringify(x||[]))}
+function getPushHistory(){return JSON.parse(localStorage.getItem("tewScoutPushHistoryV3")||"[]")}
+function setPushHistory(x){localStorage.setItem("tewScoutPushHistoryV3",JSON.stringify(x||[]))}
+function getFreeAgents(){return JSON.parse(localStorage.getItem("tewScoutFreeAgentsV3")||"[]")}
+function setFreeAgents(x){localStorage.setItem("tewScoutFreeAgentsV3",JSON.stringify(x||[]))}
+function getExtraState(){return {titles:getTitles(),pushHistory:getPushHistory(),freeAgents:getFreeAgents()}}
+function setExtraState(x){x=x||{};setTitles(x.titles||[]);setPushHistory(x.pushHistory||[]);setFreeAgents(x.freeAgents||[])}
+function midAttr(r,key){const a=r?.ranges?.[key];return a&&a.length===2?(Number(a[0])+Number(a[1]))/2:0}
+
+function styleScore(o){const a=[o.brawling,o.technical,o.aerial].sort((a,b)=>b-a);return a[0]*.72+a[1]*.28}
+function ringScore(o){return o.psychology*.24+o.basics*.14+o.selling*.12+o.consistency*.11+o.safety*.08+o.stamina*.08+styleScore(o)*.23}
+function entScore(o){return o.charisma*.45+o.microphone*.35+o.acting*.20}
+function relScore(o){return o.consistency*.36+o.safety*.34+o.stamina*.18+o.basics*.12}
+function starScore(o){return o.starQuality*.48+o.charisma*.22+Math.max(o.menace,o.sexAppeal)*.18+o.popularity*.12}
+function singlesScore(o){return ringScore(o)*.34+entScore(o)*.22+starScore(o)*.22+o.popularity*.17+relScore(o)*.05}
+function tagScore(o){return o.psychology*.18+o.basics*.15+o.selling*.14+o.consistency*.13+o.stamina*.09+o.safety*.08+styleScore(o)*.12+o.charisma*.06+o.popularity*.05}
+function talentScore(o){return ringScore(o)*.38+entScore(o)*.20+starScore(o)*.20+relScore(o)*.10+o.popularity*.12}
+function ageUpside(age,priority){
+ let b=age<=21?15:age<=25?12:age<=29?7:age<=32?3:age<=35?0:age<=39?-4:-8;
+ const m=priority==="high"?1.25:priority==="low"?.6:1;return b*m;
+}
+function potentialScore(o,age,c){const t=talentScore(o);const skill=ringScore(o)*.42+entScore(o)*.18+starScore(o)*.28+relScore(o)*.12;return clamp(t*.58+skill*.42+ageUpside(age,c.agePriority))}
+function companyValue(o,age,c){
+ const w=c.weights,total=Object.values(w).reduce((a,b)=>a+Number(b),0);
+ const youth=clamp(50+ageUpside(age,c.agePriority)*3);
+ const parts={inRing:ringScore(o),entertainment:entScore(o),star:starScore(o),psychology:o.psychology,popularity:o.popularity,youth,reliability:relScore(o)};
+ let v=0;for(const k of Object.keys(w))v+=parts[k]*Number(w[k]);v/=total;
+ const popAdj=c.popPriority==="high"?(o.popularity-50)*.06:c.popPriority==="low"?(o.popularity-50)*.015:(o.popularity-50)*.035;
+ return clamp(v+popAdj);
+}
+function confidenceScore(r){
+ const imp={popularity:.12,psychology:.13,basics:.07,selling:.07,consistency:.06,safety:.04,stamina:.04,brawling:.03,technical:.05,aerial:.03,charisma:.10,microphone:.08,acting:.04,starQuality:.08,menace:.03,sexAppeal:.03};
+ let u=0,t=0;for(const [k,w] of Object.entries(imp)){u+=(r[k][1]-r[k][0])*w;t+=100*w}return clamp(100-(u/t)*115,20,100)
+}
+function pushTier(x){
+ if(x>=92)return"Franchise / World Champion";if(x>=86)return"Main Event";if(x>=80)return"Upper Midcard";if(x>=72)return"Midcard";
+ if(x>=65)return"Lower Midcard";if(x>=55)return"Undercard";return"Enhancement";
+}
+function tierNum(t){return {"Enhancement":0,"Undercard":1,"Lower Midcard":2,"Midcard":3,"Upper Midcard":4,"Main Event":5,"Franchise / World Champion":6}[t]??0}
+function roleArchetypes(o,age,single,tag,potential){
+ const a=[];const ring=ringScore(o),ent=entScore(o),star=starScore(o),rel=relScore(o);
+ if(age<=25&&potential>=84)a.push("Future Ace");
+ if(star>=90&&ent>=82)a.push("Franchise Star");
+ if(o.psychology>=88&&ring>=86)a.push("Ring General");
+ if(ring>=86)a.push("Workhorse");
+ if(ent>=86&&star>=82)a.push("Sports Entertainer");
+ if(o.menace>=84&&o.starQuality>=76)a.push("Monster");
+ if(star>=88&&ring<82)a.push("Attraction");
+ if(tag>=single+6)a.push("Tag Specialist");
+ else if(tag>=84&&o.psychology>=80)a.push("Tag Anchor");
+ if(rel>=88&&age>=32)a.push("Gatekeeper");
+ if(Math.abs(single-tag)<=3&&ring>=76&&ent>=70)a.push("Utility Player");
+ if(age<=27&&potential>=80&&!a.includes("Future Ace"))a.push("Prospect");
+ if(!a.length)a.push(ring>=82?"Upper-Midcard Anchor":ent>=80?"Character Worker":"Utility Player");
+ return [...new Set(a)].slice(0,2);
+}
+function scoutNext(r){
+ const imp={psychology:1,charisma:.88,starQuality:.84,popularity:.78,microphone:.74,selling:.63,basics:.60,consistency:.58,stamina:.48,safety:.46,technical:.45,brawling:.37,aerial:.34,acting:.40,menace:.30,sexAppeal:.28};
+ return Object.entries(imp).map(([k,w])=>({k,v:(r[k][1]-r[k][0])*w})).sort((a,b)=>b.v-a.v).slice(0,3).map(x=>ATTRS.find(a=>a[0]===x.k)[1])
+}
+function confidenceLabel(x){return x>=82?"High":x>=60?"Moderate":"Low"}
+function confClass(x){return x>=82?"good":x>=60?"warn":"bad"}
+
+function makeActionPlan(r,c){
+ const lines=[];
+ const roster=getRoster();
+ const rel=r.relativePush||r.companyPush;
+ if(r.single>=r.tag+5)lines.push("Keep primarily in singles programs; tag work should be secondary.");
+ else if(r.tag>=r.single+5)lines.push("Prioritize the tag division; the worker projects more efficiently there.");
+ else lines.push("Use flexibly between singles and tags; neither role has a decisive edge.");
+ if(r.potential>=r.companyValue+8)lines.push("Treat as a development priority—the upside is meaningfully above current value.");
+ if(r.mainEventProb>=45&&r.popMid<72)lines.push("Build popularity before a full world-title commitment.");
+ if(r.confidence<60)lines.push("Avoid irreversible roster decisions until the key scouting ranges narrow.");
+ else if(r.confidence<82)lines.push("Current recommendation is usable, but re-check after more scouting.");
+ if(c.pushAggression==="aggressive"&&r.potential>=84)lines.push("Your aggressive philosophy supports moving this worker up the card sooner.");
+ if(c.pushAggression==="patient"&&r.potential>r.companyValue+5)lines.push("Your patient philosophy favors a slower climb rather than skipping card levels.");
+ if(r.relativeDelta!==undefined&&r.relativeDelta>=1)lines.push(`Roster-relative value supports pushing roughly ${r.relativeDelta} card level${r.relativeDelta>1?"s":""} higher than a generic rating would suggest.`);
+ if(r.relativeDelta!==undefined&&r.relativeDelta<=-1)lines.push("Your roster depth argues for a slightly lower current slot despite the worker's absolute talent.");
+ lines.push(`Scout next: ${r.scoutNext.join(" → ")}.`);
+ return lines;
+}
+
+function rosterRelativePush(value,roster,excludeId,brand=null,gender=null){
+ let peers=roster.filter(x=>x.id!==excludeId);
+ const scoped=peers.filter(x=>(!brand||brand==="Unassigned"||x.brand===brand)&&(!gender||gender==="Unspecified"||x.gender===gender));
+ if(scoped.length>=4)peers=scoped;
+ if(peers.length<4)return {tier:pushTier(value),delta:0,percentile:null};
+ const vals=peers.map(x=>x.companyValue).sort((a,b)=>a-b);
+ const below=vals.filter(v=>v<value).length,percentile=below/vals.length;
+ let tier;
+ if(percentile>=.92)tier="Franchise / World Champion";
+ else if(percentile>=.78)tier="Main Event";
+ else if(percentile>=.60)tier="Upper Midcard";
+ else if(percentile>=.35)tier="Midcard";
+ else if(percentile>=.18)tier="Lower Midcard";
+ else if(percentile>=.07)tier="Undercard";
+ else tier="Enhancement";
+ return {tier,delta:tierNum(tier)-tierNum(pushTier(value)),percentile};
+}
+
+function evaluateWorker(){
+ try{
+  const name=document.getElementById("name").value.trim()||"Unnamed Worker";
+  const age=Number(document.getElementById("age").value)||28;
+  const disposition=document.getElementById("disposition").value;
+  const division=document.getElementById("division").value;
+  const brand=document.getElementById("brand").value;
+  const gender=document.getElementById("gender").value;
+  const currentPush=document.getElementById("currentPush").value;
+  const ranges={};
+  for(const [k,label] of ATTRS){
+   let lo=Number(document.getElementById(k+"Low").value),hi=Number(document.getElementById(k+"High").value);
+   if(!Number.isFinite(lo)||!Number.isFinite(hi))throw new Error(`Enter both Low and High for ${label}.`);
+   lo=clamp(lo);hi=clamp(hi);if(lo>hi)[lo,hi]=[hi,lo];ranges[k]=[lo,hi];
+  }
+  const c=getCompany(),N=5000;
+  const talent=[],company=[],potential=[],single=[],tag=[],ring=[],ent=[],star=[],rel=[],pop=[],rawSamples=[];
+  const companyTiers={};
+  for(let i=0;i<N;i++){
+   const o={};for(const [k] of ATTRS)o[k]=sample(...ranges[k]);
+   const tv=talentScore(o),cv=companyValue(o,age,c),pv=potentialScore(o,age,c),sv=singlesScore(o),tg=tagScore(o);
+   talent.push(tv);company.push(cv);potential.push(pv);single.push(sv);tag.push(tg);ring.push(ringScore(o));ent.push(entScore(o));star.push(starScore(o));rel.push(relScore(o));pop.push(o.popularity);
+   const pt=pushTier(cv);companyTiers[pt]=(companyTiers[pt]||0)+1;
+   if(i<50)rawSamples.push(o);
+  }
+  const mid={};for(const [k] of ATTRS)mid[k]=(ranges[k][0]+ranges[k][1])/2;
+  const companyVal=avg(company),talentVal=avg(talent),pot=avg(potential),sing=avg(single),tg=avg(tag),conf=confidenceScore(ranges);
+  const likely=Object.entries(companyTiers).sort((a,b)=>b[1]-a[1])[0][0];
+  const mainEventProb=((companyTiers["Main Event"]||0)+(companyTiers["Franchise / World Champion"]||0))/N*100;
+  const upperPlus=Object.entries(companyTiers).filter(([k])=>["Upper Midcard","Main Event","Franchise / World Champion"].includes(k)).reduce((s,[,v])=>s+v,0)/N*100;
+  const relpush=rosterRelativePush(companyVal,getRoster(),null,brand,gender);
+  const r={
+   id:Date.now(),name,age,disposition,division,brand,gender,currentPush,ranges,confidence:conf,talent:talentVal,companyValue:companyVal,potential:pot,
+   singles:sing,tag:tg,ring:avg(ring),entertainment:avg(ent),star:avg(star),reliability:avg(rel),popMid:avg(pop),
+   floor:pctile(company,.10),ceiling:pctile(company,.90),companyPush:likely,relativePush:relpush.tier,relativeDelta:relpush.delta,
+   percentile:relpush.percentile,mainEventProb,upperPlus,archetypes:roleArchetypes(mid,age,sing,tg,pot),scoutNext:scoutNext(ranges)
+  };
+  r.actions=makeActionPlan(r,c);window.lastResult=r;renderWorker(r);
+ }catch(e){alert(e.message)}
+}
+
+function renderWorker(r){
+ const c=getCompany(),res=document.getElementById("results");res.classList.remove("hidden");
+ const relText=r.percentile===null?"Add more roster members for roster-relative push":`${fmt(r.percentile*100)}th percentile of saved roster`;
+ res.innerHTML=`
+ <div class="card">
+  <div class="hero">
+   <div class="scorebox">
+    <div style="font-size:10px;color:#b9c7d9;font-weight:900">COMPANY VALUE · ${c.name}</div>
+    <div class="big">${fmt(r.companyValue)}</div>
+    <div class="range">Likely range ${fmt(r.floor)}–${fmt(r.ceiling)} · Talent ${fmt(r.talent)} · Age ${r.age}</div>
+    <div style="margin-top:9px"><span class="badge ${confClass(r.confidence)}">${confidenceLabel(r.confidence)} scouting confidence · ${fmt(r.confidence)}%</span></div>
+    <div class="confbar" style="margin-top:9px"><div style="width:${r.confidence}%"></div></div>
+   </div>
+   <div class="metric-grid">
+    <div class="metric"><div class="k">Potential</div><div class="v">${fmt(r.potential)}</div></div>
+    <div class="metric"><div class="k">Singles</div><div class="v">${fmt(r.singles)}</div></div>
+    <div class="metric"><div class="k">Tag</div><div class="v">${fmt(r.tag)}</div></div>
+    <div class="metric"><div class="k">Talent</div><div class="v">${fmt(r.talent)}</div></div>
+   </div>
+  </div>
+  <div class="section-title">${r.name}</div>
+  <span class="badge">${r.brand}</span><span class="badge">${r.gender}</span><span class="badge">Current: ${r.currentPush||"Unknown"}</span>
+  ${r.archetypes.map(a=>`<span class="badge">${a}</span>`).join("")}
+  <span class="badge ${r.singles>=r.tag+4?"good":r.tag>=r.singles+4?"good":""}">${r.singles>=r.tag+4?"Singles Lean":r.tag>=r.singles+4?"Tag Lean":"Flexible Usage"}</span>
+  <div class="section-title">Push</div>
+  <div class="grid two">
+   <div class="callout"><strong>Absolute / Company:</strong><br>${r.companyPush}</div>
+   <div class="callout"><strong>Roster-relative:</strong><br>${r.relativePush}<br><span style="color:var(--muted)">${relText}</span></div>
+  </div>
+  <div class="section-title">Role probabilities</div>
+  <div class="prob"><div>Main Event+</div><div class="bar"><div style="width:${r.mainEventProb}%"></div></div><div>${fmt(r.mainEventProb)}%</div></div>
+  <div class="prob"><div>Upper Midcard+</div><div class="bar"><div style="width:${r.upperPlus}%"></div></div><div>${fmt(r.upperPlus)}%</div></div>
+  <div class="section-title">Profile</div>
+  <div class="metric-grid">
+   <div class="metric"><div class="k">In-Ring</div><div class="v">${fmt(r.ring)}</div></div>
+   <div class="metric"><div class="k">Entertainment</div><div class="v">${fmt(r.entertainment)}</div></div>
+   <div class="metric"><div class="k">Star Power</div><div class="v">${fmt(r.star)}</div></div>
+   <div class="metric"><div class="k">Reliability</div><div class="v">${fmt(r.reliability)}</div></div>
+  </div>
+  <div class="section-title">What should I do with ${r.name}?</div>
+  <div class="callout"><ul class="list">${r.actions.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+  <button class="btn primary block" style="margin-top:11px" onclick="saveLastWorker()">Save to Roster</button>
+ </div>`;
+ res.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function saveLastWorker(){
+ if(!window.lastResult)return;const roster=getRoster();
+ const existing=roster.findIndex(x=>x.name.toLowerCase()===window.lastResult.name.toLowerCase());
+ if(existing>=0)roster.splice(existing,1);
+ roster.unshift(window.lastResult);setRoster(roster.slice(0,200));renderAllRosterFeatures();alert("Saved to roster.");
+}
+
+function renderRoster(){
+ const wrap=document.getElementById("rosterList"),sort=document.getElementById("rosterSort").value;
+ const brandFilter=document.getElementById("rosterBrandFilter")?.value||"All";
+ const genderFilter=document.getElementById("rosterGenderFilter")?.value||"All";
+ let roster=getRoster();
+ if(brandFilter!=="All")roster=roster.filter(r=>r.brand===brandFilter);
+ if(genderFilter!=="All")roster=roster.filter(r=>r.gender===genderFilter);
+ if(!roster.length){wrap.innerHTML='<div class="empty">No workers match these roster filters.</div>';return}
+ const key={company:"companyValue",talent:"talent",potential:"potential",singles:"singles",tag:"tag",confidence:"confidence",age:"age"}[sort];
+ const rows=[...roster].sort((a,b)=>sort==="age"?a[key]-b[key]:b[key]-a[key]);
+ wrap.innerHTML=rows.map(r=>`
+ <div class="roster-item">
+  <div><div class="roster-name">${r.name}</div>
+   <div style="margin-top:3px"><span class="badge">${r.brand}</span><span class="badge">${r.gender}</span></div>
+   <div class="roster-meta">Recommended: ${r.relativePush||r.companyPush} · ${(r.archetypes||[]).join(" / ")}<br>Talent ${fmt(r.talent)} · Potential ${fmt(r.potential)} · Singles ${fmt(r.singles)} · Tag ${fmt(r.tag)} · Conf ${fmt(r.confidence)}%</div>
+   <div style="margin-top:6px;max-width:240px"><label>Current Push</label><select onchange="quickSetCurrentPush(${r.id},this.value)" style="font-size:11px;padding:6px">
+    ${["Unknown","Enhancement","Undercard","Lower Midcard","Midcard","Upper Midcard","Main Event","Franchise / World Champion"].map(x=>`<option ${x===(r.currentPush||"Unknown")?"selected":""}>${x}</option>`).join("")}
+   </select></div>
+   <div style="margin-top:5px"><button class="btn small" onclick="openWorker(${r.id})">Open</button> <button class="btn small" onclick="deleteWorker(${r.id})">Delete</button></div>
+  </div>
+  <div><div class="roster-score">${fmt(r.companyValue)}</div><div class="roster-meta">Company</div></div>
+ </div>`).join("");
+}
+function setRosterFilters(brand,gender){
+ document.getElementById("rosterBrandFilter").value=brand;
+ document.getElementById("rosterGenderFilter").value=gender;
+ renderRoster();
+}
+function quickSetCurrentPush(id,value){
+ const roster=getRoster(),i=roster.findIndex(r=>r.id===id);
+ if(i<0)return;
+ roster[i].currentPush=value;
+ setRoster(roster);
+ renderAllRosterFeatures();
+}
+function openWorker(id){
+ const r=getRoster().find(x=>x.id===id);if(!r)return;
+ document.getElementById("name").value=r.name;document.getElementById("age").value=r.age;document.getElementById("disposition").value=r.disposition||"Either";document.getElementById("division").value=r.division||"Flexible";document.getElementById("brand").value=r.brand||"Unassigned";document.getElementById("gender").value=r.gender||"Unspecified";document.getElementById("currentPush").value=r.currentPush||"Unknown";
+ for(const [k] of ATTRS){document.getElementById(k+"Low").value=r.ranges[k][0];document.getElementById(k+"High").value=r.ranges[k][1]}
+ showTab("analyzer");evaluateWorker();
+}
+function deleteWorker(id){setRoster(getRoster().filter(x=>x.id!==id));renderAllRosterFeatures()}
+
+function rosterNeeds(roster){
+ if(roster.length<3)return [{level:"warn",text:"Add at least 3 workers for meaningful roster needs."}];
+ const needs=[];
+ const mainFaces=roster.filter(r=>(r.disposition==="Babyface"||r.disposition==="Either")&&r.companyValue>=86).length;
+ const mainHeels=roster.filter(r=>(r.disposition==="Heel"||r.disposition==="Either")&&r.companyValue>=86).length;
+ const talkers=roster.filter(r=>r.entertainment>=82).length;
+ const young=roster.filter(r=>r.age<=27&&r.potential>=82).length;
+ const taggers=roster.filter(r=>r.tag>=82).length;
+ const ring=roster.filter(r=>r.ring>=84).length;
+ needs.push({level:mainFaces<2?"bad":"good",text:`Main-event babyfaces: ${mainFaces} strong candidate${mainFaces===1?"":"s"}`});
+ needs.push({level:mainHeels<2?"bad":"good",text:`Main-event heels: ${mainHeels} strong candidate${mainHeels===1?"":"s"}`});
+ needs.push({level:talkers<Math.max(2,roster.length*.18)?"warn":"good",text:`Strong talkers / entertainers: ${talkers}`});
+ needs.push({level:young<Math.max(2,roster.length*.15)?"warn":"good",text:`High-upside young talent: ${young}`});
+ needs.push({level:taggers<4?"warn":"good",text:`Tag-capable workers: ${taggers}`});
+ needs.push({level:ring<Math.max(3,roster.length*.2)?"warn":"good",text:`High-end in-ring workers: ${ring}`});
+ return needs;
+}
+function pushSignals(roster){
+ if(roster.length<4)return [];
+ return roster.map(r=>{
+  const rr=rosterRelativePush(r.companyValue,roster,r.id,r.brand,r.gender);return {...r,_rt:rr.tier,_delta:rr.delta}
+ }).filter(r=>Math.abs(r._delta)>=1).sort((a,b)=>Math.abs(b._delta)-Math.abs(a._delta));
+}
+
+function currentPushDelta(r,roster){
+ if(!r.currentPush||r.currentPush==="Unknown")return null;
+ const rec=rosterRelativePush(r.companyValue,roster,r.id,r.brand,r.gender).tier;
+ return {recommended:rec,delta:tierNum(rec)-tierNum(r.currentPush)};
+}
+function releaseAssessment(r,roster){
+ const peers=roster.filter(x=>x.id!==r.id&&x.brand===r.brand&&x.gender===r.gender);
+ const better=peers.filter(x=>x.companyValue>=r.companyValue+5).length;
+ const role=(r.archetypes?.[0]||"");
+ const sameRole=role?peers.filter(x=>(x.archetypes?.[0]||"")===role).length:0;
+ let score=0,reasons=[];
+ const valueGap=Math.max(0,76-r.companyValue);score+=valueGap*1.15;
+ if(valueGap>=8)reasons.push("current company value is below useful roster depth");
+ const potGap=Math.max(0,78-r.potential);score+=potGap*.75;
+ if(r.potential<72)reasons.push("limited projected upside");
+ if(r.age>=38){score+=(r.age-37)*2.2;reasons.push("age curve lowers future value")}
+ else if(r.age>=34)score+=(r.age-33)*1.1;
+ if(better>=5){score+=Math.min(12,(better-4)*2.2);reasons.push("multiple stronger same-brand alternatives exist")}
+ if(sameRole>=3){score+=Math.min(8,(sameRole-2)*2);reasons.push("role is redundant")}
+ if(r.popMid<55)score+=5;
+ if(r.potential>=84){score-=18;reasons.push("high upside protects the roster spot")}
+ if(r.companyValue>=82)score-=18;
+ if(r.tag>=84&&r.singles<78)score-=5;
+ if(r.confidence<60){score*=.62;reasons.push("low scouting confidence makes a cut premature")}
+ else if(r.confidence<78)score*=.82;
+ score=clamp(score);
+ let verdict=score>=72?"RELEASE / LET WALK":score>=56?"SHOP / PHASE OUT":score>=40?"ROSTER REVIEW":"KEEP";
+ if(r.confidence<50&&score>=56)verdict="HOLD — SCOUT MORE";
+ return {score,verdict,reasons:reasons.slice(0,3)};
+}
+function renderDecisionList(items,kind){
+ if(!items.length)return '<div class="empty">No strong flags yet.</div>';
+ return items.map(x=>{
+   const cls=kind==="underrated"?"success":kind==="overrated"?"warning":"danger";
+   const badge=kind==="release"?x.assess.verdict:(kind==="underrated"?`PUSH +${x.delta}`:`PUSH ${x.delta}`);
+   const detail=kind==="release"
+     ? `${x.assess.reasons.length?x.assess.reasons.join("; "):"depth-chart value is the main concern"}.`
+     : `Current: ${x.currentPush} · Model: ${x.recommended} · Company ${fmt(x.companyValue)} · Potential ${fmt(x.potential)}`;
+   const score=kind==="release"?fmt(x.assess.score):Math.abs(x.delta);
+   return `<div class="decision-card ${cls}">
+     <div class="row"><div><div class="decision-title">${x.name}</div><div class="roster-meta">${x.brand} · ${x.gender}</div></div><div class="spacer"></div><span class="badge ${kind==="underrated"?"good":kind==="overrated"?"warn":"bad"}">${badge}</span></div>
+     <div class="row" style="margin-top:8px"><div class="decision-score">${score}</div><div class="help">${detail}</div></div>
+   </div>`;
+ }).join("");
+}
+function stableCompatibility(a,b){
+ let s=0;
+ if(a.disposition===b.disposition)s+=7;
+ else if(a.disposition==="Either"||b.disposition==="Either")s+=4;
+ if(a.brand===b.brand)s+=5;
+ if(a.gender!==b.gender)s+=1.5;
+ if((a.archetypes?.[0]||"")!==(b.archetypes?.[0]||""))s+=4;
+ if(Math.abs(a.age-b.age)>=7)s+=2;
+ return s;
+}
+function stableScore(group){
+ const avgv=avg(group.map(r=>r.companyValue));
+ const star=avg(group.map(r=>r.star));
+ const ent=avg(group.map(r=>r.entertainment));
+ const pot=avg(group.map(r=>r.potential));
+ const roles=new Set(group.flatMap(r=>r.archetypes||[])).size;
+ let cohesion=0,pairs=0;
+ for(let i=0;i<group.length;i++)for(let j=i+1;j<group.length;j++){cohesion+=stableCompatibility(group[i],group[j]);pairs++}
+ cohesion=pairs?cohesion/pairs:0;
+ return clamp(avgv*.34+star*.18+ent*.14+pot*.12+Math.min(100,roles*13)*.12+Math.min(100,cohesion*7)*.10);
+}
+function stableRecommendation(group,score){
+ const leader=[...group].sort((a,b)=>(b.star+b.companyValue*.6+b.entertainment*.35)-(a.star+a.companyValue*.6+a.entertainment*.35))[0];
+ const talker=[...group].sort((a,b)=>b.entertainment-a.entertainment)[0];
+ const worker=[...group].sort((a,b)=>b.ring-a.ring)[0];
+ const prospect=[...group].sort((a,b)=>((b.potential-b.companyValue)+(35-b.age)*.35)-((a.potential-a.companyValue)+(35-a.age)*.35))[0];
+ const lines=[`Leader: ${leader.name}.`];
+ if(talker.id!==leader.id)lines.push(`Primary mouthpiece: ${talker.name}.`);
+ if(worker.id!==leader.id)lines.push(`In-ring ace: ${worker.name}.`);
+ if(prospect.potential>=82&&prospect.age<=29)lines.push(`Development project: ${prospect.name} should gain from the association.`);
+ lines.push(score>=88?"Top-level faction with title-program potential.":score>=81?"Strong featured stable; use it to create connected feuds.":"Useful concept, but it needs a stronger identity or anchor before a major push.");
+ return lines;
+}
+function generateStableIdeas(){
+ const brand=document.getElementById("stableBrand").value;
+ const alignment=document.getElementById("stableAlignment").value;
+ const gender=document.getElementById("stableGender").value;
+ const size=Number(document.getElementById("stableSize").value);
+ const anchorId=document.getElementById("stableAnchor").value;
+ let pool=getRoster().filter(r=>r.brand===brand);
+ if(gender!=="Mixed")pool=pool.filter(r=>r.gender===gender);
+ if(alignment!=="Mixed")pool=pool.filter(r=>r.disposition===alignment||r.disposition==="Either");
+ const out=document.getElementById("stableResults");
+ if(pool.length<size){out.innerHTML=`<div class="empty">You need at least ${size} eligible ${brand} workers for this setup.</div>`;return}
+ const anchors=anchorId==="auto"
+   ? [...pool].sort((a,b)=>(b.star+b.companyValue*.7)-(a.star+a.companyValue*.7)).slice(0,Math.min(10,pool.length))
+   : pool.filter(r=>String(r.id)===String(anchorId));
+ const ideas=[];
+ for(const anchor of anchors){
+   const group=[anchor];
+   while(group.length<size){
+     const candidates=pool.filter(r=>!group.some(g=>g.id===r.id));
+     const best=candidates.map(r=>{
+       const fit=avg(group.map(g=>stableCompatibility(g,r)));
+       const usedRoles=group.flatMap(g=>g.archetypes||[]);
+       const newRole=(r.archetypes||[]).some(a=>!usedRoles.includes(a))?7:0;
+       const dev=(r.age<=29&&r.potential>=82)?4:0;
+       return {r,s:r.companyValue*.30+r.star*.20+r.entertainment*.12+r.ring*.10+r.potential*.12+fit+newRole+dev};
+     }).sort((a,b)=>b.s-a.s)[0];
+     if(!best)break;
+     group.push(best.r);
+   }
+   if(group.length===size){
+     const score=stableScore(group),key=group.map(r=>r.id).sort().join("-");
+     if(!ideas.some(x=>x.key===key))ideas.push({key,group,score});
+   }
+ }
+ ideas.sort((a,b)=>b.score-a.score);
+ out.innerHTML=ideas.length?ideas.slice(0,6).map((idea,i)=>{
+   const rec=stableRecommendation(idea.group,idea.score);
+   return `<div class="decision-card ${idea.score>=86?"success":idea.score>=78?"warning":""}">
+     <div class="row"><div class="decision-title">Stable ${i+1}</div><div class="spacer"></div><div class="decision-score">${fmt(idea.score)}</div></div>
+     <div style="margin-top:7px">${idea.group.map(r=>`<span class="badge">${r.name}</span>`).join("")}</div>
+     <ul class="list">${rec.map(x=>`<li>${x}</li>`).join("")}</ul>
+   </div>`;
+ }).join(""):'<div class="empty">No viable stable ideas found with these filters.</div>';
+}
+function populateStableAnchors(){
+ const sel=document.getElementById("stableAnchor");if(!sel)return;
+ const brand=document.getElementById("stableBrand").value;
+ const alignment=document.getElementById("stableAlignment").value;
+ const gender=document.getElementById("stableGender").value;
+ let pool=getRoster().filter(r=>r.brand===brand);
+ if(gender!=="Mixed")pool=pool.filter(r=>r.gender===gender);
+ if(alignment!=="Mixed")pool=pool.filter(r=>r.disposition===alignment||r.disposition==="Either");
+ sel.innerHTML='<option value="auto">Auto-select leader</option>'+[...pool].sort((a,b)=>b.star-a.star).map(r=>`<option value="${r.id}">${r.name}</option>`).join("");
+}
+
+function rosterOptionHTML(includeAny=false){
+ const roster=getRoster();
+ return (includeAny?'<option value="">Select worker</option>':'')+roster.map(r=>`<option value="${r.id}">${r.name} · ${r.brand} · ${r.gender}</option>`).join("");
+}
+function byId(id){return getRoster().find(r=>String(r.id)===String(id))}
+function sameDivisionPool(r){return getRoster().filter(x=>x.id!==r.id&&x.brand===r.brand&&x.gender===r.gender)}
+function alignmentOpposite(a,b){
+ if(a.disposition==="Either"||b.disposition==="Either")return .75;
+ return a.disposition!==b.disposition?1:.45;
+}
+function scarcityScore(r){
+ const peers=getRoster().filter(x=>x.brand===r.brand&&x.gender===r.gender);
+ if(peers.length<=1)return 100;
+ const roles=r.archetypes||[];
+ const roleCounts=roles.map(role=>peers.filter(x=>(x.archetypes||[]).includes(role)).length);
+ const rare=roleCounts.length?Math.min(...roleCounts):peers.length;
+ let score=100-(rare/peers.length)*70;
+ if(r.companyValue>=86)score+=8;
+ if(r.entertainment>=84)score+=5;
+ if(r.tag>=84)score+=4;
+ return clamp(score);
+}
+function assetValue(r){
+ return clamp(r.companyValue*.31+r.potential*.27+r.star*.13+r.ring*.10+r.entertainment*.08+r.popMid*.06+scarcityScore(r)*.05-(r.age>=36?(r.age-35)*1.1:0));
+}
+function bookingRiskScore(r){
+ let s=0,reasons=[];
+ if(r.confidence<60){s+=(60-r.confidence)*.45;reasons.push("uncertain scouting")}
+ if(r.reliability<72){s+=(72-r.reliability)*.8;reasons.push("reliability")}
+ if(r.age>=38){s+=(r.age-37)*4;reasons.push("age curve")}
+ else if(r.age>=34){s+=(r.age-33)*2;reasons.push("veteran decline risk")}
+ const dims=[r.ring,r.entertainment,r.star].sort((a,b)=>b-a);
+ if(dims[0]-dims[2]>=25){s+=10;reasons.push("one-dimensional profile")}
+ const d=currentPushDelta(r,getRoster());
+ if(d&&d.delta<=-2){s+=12;reasons.push("significant overpush")}
+ return {score:clamp(s),reasons};
+}
+function feudScore(a,b){
+ const match=matchQuality(a,b).score;
+ const promo=(a.entertainment+b.entertainment)/2;
+ const star=(a.star+b.star)/2;
+ const pop=(a.popMid+b.popMid)/2;
+ const align=alignmentOpposite(a,b);
+ const fresh=Math.abs(a.companyValue-b.companyValue)<=14?6:2;
+ return clamp(match*.34+promo*.22+star*.20+pop*.12+align*10+fresh);
+}
+function matchQuality(a,b){
+ const ring=(a.ring+b.ring)/2;
+ const psych=(midAttr(a,"psychology")+midAttr(b,"psychology"))/2;
+ const rel=(a.reliability+b.reliability)/2;
+ const styleGap=Math.abs(midAttr(a,"technical")-midAttr(b,"technical"))*.05+Math.abs(midAttr(a,"brawling")-midAttr(b,"brawling"))*.04+Math.abs(midAttr(a,"aerial")-midAttr(b,"aerial"))*.04;
+ const star=(a.star+b.star)/2;
+ const score=clamp(ring*.43+psych*.22+rel*.14+star*.10+Math.min(10,styleGap)*1.1);
+ const carrier=a.ring>=b.ring?a:b;
+ return {score,carrier,length:score>=88?"18–25 min":score>=80?"14–20 min":score>=72?"10–16 min":"7–12 min"};
+}
+function promoQuality(a,b){
+ const score=clamp((a.entertainment+b.entertainment)*.34+(a.star+b.star)*.12+(a.popMid+b.popMid)*.04+alignmentOpposite(a,b)*10);
+ const lead=a.entertainment>=b.entertainment?a:b,protect=lead.id===a.id?b:a;
+ return {score,lead,protect,length:score>=86?"8–12 min":score>=76?"5–8 min":"3–5 min"};
+}
+function renderFeud(){
+ const a=byId(document.getElementById("feudA").value),b=byId(document.getElementById("feudB").value),out=document.getElementById("feudResult");
+ if(!a||!b||a.id===b.id){out.innerHTML='<div class="empty">Choose two different workers.</div>';return}
+ const fs=feudScore(a,b),mq=matchQuality(a,b),pq=promoQuality(a,b);
+ const favorite=(a.potential+a.companyValue*.7)>(b.potential+b.companyValue*.7)?a:b;
+ const under=favorite.id===a.id?b:a;
+ const weeks=fs>=88?8:fs>=80?6:fs>=72?4:3;
+ const level=fs>=90?"PLE Main Event":fs>=84?"Major Title / Featured PLE":fs>=76?"Secondary Title / Featured TV":"TV Program";
+ out.innerHTML=`<div class="decision-card ${fs>=84?"success":fs>=74?"warning":""}">
+  <div class="row"><div><div class="decision-title">${a.name} vs ${b.name}</div><div class="roster-meta">${a.brand===b.brand?a.brand:"Cross-brand"} · ${level}</div></div><div class="spacer"></div><div class="decision-score">${fmt(fs)}</div></div>
+  <ul class="list"><li>Recommended length: <strong>${weeks} weeks</strong>.</li><li>Match ceiling: ${fmt(mq.score)} · Promo ceiling: ${fmt(pq.score)}.</li>
+  <li>Long-term lean: <strong>${favorite.name}</strong> should leave the program stronger${favorite.potential-under.potential>=7?" because the upside gap is meaningful":""}.</li>
+  <li>${alignmentOpposite(a,b)>=.9?"Natural face/heel alignment.":"Alignment is not ideal; use a strong personal issue or turn to sharpen the story."}</li></ul></div>`;
+}
+function renderMatchPrediction(){
+ const a=byId(document.getElementById("matchA").value),b=byId(document.getElementById("matchB").value),out=document.getElementById("matchResult");
+ if(!a||!b||a.id===b.id){out.innerHTML='<div class="empty">Choose two different workers.</div>';return}
+ const q=matchQuality(a,b);
+ out.innerHTML=`<div class="decision-card"><div class="row"><div class="decision-title">${a.name} vs ${b.name}</div><div class="spacer"></div><div class="decision-score">${fmt(q.score)}</div></div>
+ <ul class="list"><li>Recommended match length: ${q.length}.</li><li>${q.carrier.name} projects as the stronger in-ring carrier.</li><li>${q.score>=86?"Give them freedom to deliver a major match.":q.score>=76?"Solid featured match profile.":"Keep the match focused and protect weaknesses."}</li></ul></div>`;
+}
+function renderPromoPrediction(){
+ const a=byId(document.getElementById("promoA").value),b=byId(document.getElementById("promoB").value),out=document.getElementById("promoResult");
+ if(!a||!b||a.id===b.id){out.innerHTML='<div class="empty">Choose two different workers.</div>';return}
+ const q=promoQuality(a,b);
+ out.innerHTML=`<div class="decision-card"><div class="row"><div class="decision-title">Promo Projection</div><div class="spacer"></div><div class="decision-score">${fmt(q.score)}</div></div>
+ <ul class="list"><li>${q.lead.name} should carry more of the talking.</li><li>Ideal segment: ${q.length}.</li><li>${q.protect.entertainment<68?`Protect ${q.protect.name} with shorter lines, physicality, or a manager.`:"Both can participate without heavy protection."}</li></ul></div>`;
+}
+function titleCandidates(t){
+ let pool=getRoster().filter(r=>r.brand===t.brand&&r.gender===t.gender);
+ if(t.type==="Tag")return [...pool].sort((a,b)=>b.tag-a.tag).slice(0,6);
+ return pool.map(r=>({r,s:championshipScore(r,t.type==="World"?"World":"Secondary")})).sort((a,b)=>b.s-a.s).map(x=>x.r).slice(0,6);
+}
+function renderTitleChampionOptions(){
+ const brand=document.getElementById("titleBrand")?.value,gender=document.getElementById("titleGender")?.value,sel=document.getElementById("titleChampion");
+ if(!sel)return;
+ const pool=getRoster().filter(r=>r.brand===brand&&r.gender===gender);
+ sel.innerHTML='<option value="">Vacant</option>'+pool.map(r=>`<option value="${r.id}">${r.name}</option>`).join("");
+}
+function addOrUpdateTitle(){
+ const name=document.getElementById("titleName").value.trim();if(!name){alert("Enter a title name.");return}
+ const t={id:"title_"+name.toLowerCase().replace(/[^a-z0-9]+/g,"_"),name,brand:document.getElementById("titleBrand").value,gender:document.getElementById("titleGender").value,type:document.getElementById("titleType").value,championId:document.getElementById("titleChampion").value||""};
+ const list=getTitles(),i=list.findIndex(x=>x.id===t.id);if(i>=0)list[i]=t;else list.push(t);setTitles(list);renderTitlePlanner();
+}
+function setTitleChampion(id,championId){const list=getTitles(),t=list.find(x=>x.id===id);if(!t)return;t.championId=championId;setTitles(list);renderTitlePlanner()}
+function deleteTitle(id){setTitles(getTitles().filter(t=>t.id!==id));renderTitlePlanner()}
+function renderTitlePlanner(){
+ const out=document.getElementById("titlePlanner");if(!out)return;
+ const titles=getTitles();if(!titles.length){out.innerHTML='<div class="empty">Add your championships to build title pictures.</div>';return}
+ out.innerHTML=titles.map(t=>{
+  const champ=byId(t.championId),cands=titleCandidates(t).filter(r=>String(r.id)!==String(t.championId)).slice(0,5);
+  const pool=getRoster().filter(r=>r.brand===t.brand&&r.gender===t.gender);
+  return `<div class="champ-card"><div class="row"><div><h3 style="margin:0">${t.name}</h3><div class="roster-meta">${t.brand} · ${t.gender} · ${t.type}</div></div><div class="spacer"></div><button class="btn small" onclick="deleteTitle('${t.id}')">Delete</button></div>
+   <div style="margin-top:7px"><label>Champion</label><select onchange="setTitleChampion('${t.id}',this.value)"><option value="">Vacant</option>${pool.map(r=>`<option value="${r.id}" ${String(r.id)===String(t.championId)?"selected":""}>${r.name}</option>`).join("")}</select></div>
+   <div class="section-title">Challenger Queue</div>${cands.map((r,i)=>`<div class="rank"><div class="ranknum">${i+1}</div><div><strong>${r.name}</strong><div class="roster-meta">${r.currentPush||"Unknown"} · Potential ${fmt(r.potential)}</div></div><div class="rankval">${fmt(t.type==="Tag"?r.tag:championshipScore(r,t.type==="World"?"World":"Secondary"))}</div></div>`).join("")}
+   ${champ?`<div class="callout" style="margin-top:8px"><strong>Succession:</strong> ${cands[0]?`${champ.name} → ${cands[0].name}${cands[1]?` → future option ${cands[1].name}`:""}`:"No strong challenger loaded yet."}</div>`:""}
+  </div>`;
+ }).join("");
+}
+function renderBookWorker(){
+ const r=byId(document.getElementById("bookWorker").value),goal=document.getElementById("bookGoal").value,out=document.getElementById("bookWorkerResult");if(!r){out.innerHTML="";return}
+ const pool=sameDivisionPool(r);
+ const opponents=pool.map(o=>({o,s:feudScore(r,o)+(alignmentOpposite(r,o)*5)+(goal==="Put Someone Over"?o.potential*.08:0)})).sort((a,b)=>b.s-a.s);
+ const opp=opponents[0]?.o;
+ const titles=getTitles().filter(t=>t.brand===r.brand&&t.gender===r.gender);
+ const target=titles.map(t=>({t,s:t.type==="Tag"?r.tag:championshipScore(r,t.type==="World"?"World":"Secondary")})).sort((a,b)=>b.s-a.s)[0]?.t;
+ const win=goal==="Put Someone Over"?"Take a protected loss":r.potential>=84||r.companyValue>=82?"Win or protected non-loss":"Competitive loss is acceptable";
+ out.innerHTML=`<div class="decision-card success"><div class="decision-title">${goal}: ${r.name}</div><ul class="list">
+  <li>Best opponent: <strong>${opp?opp.name:"Add more same-brand workers"}</strong>${opp?` (feud fit ${fmt(feudScore(r,opp))})`:""}.</li>
+  <li>Target: <strong>${target?target.name:(r.companyValue>=84?"main-event program":"featured non-title program")}</strong>.</li>
+  <li>Outcome guidance: ${win}.</li>
+  <li>Match range: ${opp?matchQuality(r,opp).length:"10–15 min"}.</li>
+  <li>${r.entertainment>=80?"Give the worker meaningful promo time.":"Use concise promos and let matches/angles carry the push."}</li>
+ </ul></div>`;
+}
+function brandMetrics(brand,gender=null){
+ let r=getRoster().filter(x=>x.brand===brand);if(gender)r=r.filter(x=>x.gender===gender);
+ return {count:r.length,avg:r.length?avg(r.map(x=>x.companyValue)):0,main:r.filter(x=>x.companyValue>=86).length,tag:r.filter(x=>x.tag>=82).length,talk:r.filter(x=>x.entertainment>=82).length,pros:r.filter(x=>x.age<=27&&x.potential>=82).length,roster:r};
+}
+function applyBrandMove(id,brand){const r=getRoster(),x=r.find(w=>w.id===id);if(!x)return;x.brand=brand;setRoster(r);renderAllRosterFeatures();renderTalentOffice()}
+function renderBrandBalance(){
+ const out=document.getElementById("brandBalance");if(!out)return;
+ const raw=brandMetrics("RAW"),sd=brandMetrics("SmackDown"),un=getRoster().filter(r=>r.brand==="Unassigned");
+ const stronger=raw.avg>sd.avg?"RAW":"SmackDown",weaker=stronger==="RAW"?"SmackDown":"RAW";
+ const strong=stronger==="RAW"?raw:sd,weak=weaker==="RAW"?raw:sd;
+ const moveCandidates=[...strong.roster].filter(r=>r.companyValue>=76).map(r=>({r,fit:(r.companyValue-weak.avg)+scarcityScore(r)*.15})).sort((a,b)=>b.fit-a.fit).slice(0,3);
+ const draft=un.map(r=>{
+   const rm=brandMetrics("RAW",r.gender),sm=brandMetrics("SmackDown",r.gender);
+   const target=rm.count<sm.count||rm.avg+3<sm.avg?"RAW":"SmackDown";
+   return {r,target};
+ }).slice(0,8);
+ out.innerHTML=`<div class="podium"><div><div class="section-title">RAW</div><div class="big" style="font-size:30px">${fmt(raw.avg)}</div><div class="micro">${raw.count} workers · ${raw.main} main event · ${raw.tag} tag-ready</div></div>
+ <div><div class="section-title">Balance</div><div class="big" style="font-size:30px">${fmt(Math.abs(raw.avg-sd.avg))}</div><div class="micro">average-value gap</div></div>
+ <div><div class="section-title">SmackDown</div><div class="big" style="font-size:30px">${fmt(sd.avg)}</div><div class="micro">${sd.count} workers · ${sd.main} main event · ${sd.tag} tag-ready</div></div></div>
+ <div class="section-title">Recommended Brand Moves</div>
+ ${Math.abs(raw.avg-sd.avg)<3?'<div class="callout">Brands are already reasonably balanced by average company value.</div>':moveCandidates.map(x=>`<div class="rank"><div class="ranknum">↔</div><div><strong>${x.r.name}</strong><div class="roster-meta">${stronger} → ${weaker} · ${x.r.gender}</div></div><button class="btn small" onclick="applyBrandMove(${x.r.id},'${weaker}')">Move</button></div>`).join("")}
+ ${un.length?`<div class="section-title">Unassigned Draft Board</div>${draft.map(x=>`<div class="rank"><div class="ranknum">+</div><div><strong>${x.r.name}</strong><div class="roster-meta">Recommended: ${x.target}</div></div><button class="btn small" onclick="applyBrandMove(${x.r.id},'${x.target}')">Draft</button></div>`).join("")}`:""}`;
+}
+function renderComparison(){
+ const a=byId(document.getElementById("compareA").value),b=byId(document.getElementById("compareB").value),out=document.getElementById("compareResult");if(!a||!b||a.id===b.id){out.innerHTML='<div class="empty">Choose two workers.</div>';return}
+ const metrics=[["Company",a.companyValue,b.companyValue],["Potential",a.potential,b.potential],["Singles",a.singles,b.singles],["Tag",a.tag,b.tag],["In-Ring",a.ring,b.ring],["Entertainment",a.entertainment,b.entertainment],["Star",a.star,b.star],["Reliability",a.reliability,b.reliability],["Scarcity",scarcityScore(a),scarcityScore(b)]];
+ const av=assetValue(a),bv=assetValue(b),winner=av>=bv?a:b;
+ out.innerHTML=`<div class="compare-grid"><div><strong>${a.name}</strong><div class="big" style="font-size:28px">${fmt(av)}</div></div><div class="compare-mid">Asset Value</div><div><strong>${b.name}</strong><div class="big" style="font-size:28px">${fmt(bv)}</div></div></div>
+ ${metrics.map(m=>`<div class="score-line"><div>${m[0]}: <strong>${fmt(m[1])}</strong> vs <strong>${fmt(m[2])}</strong></div><div>${m[1]>m[2]?"←":m[2]>m[1]?"→":"="}</div></div>`).join("")}
+ <div class="callout" style="margin-top:8px"><strong>Keep-one verdict:</strong> ${winner.name}${Math.abs(av-bv)<3?" by a very narrow margin":""}.</div>`;
+}
+function renderTrade(){
+ const a=byId(document.getElementById("tradeA").value),b=byId(document.getElementById("tradeB").value),out=document.getElementById("tradeResult");if(!a||!b||a.id===b.id){out.innerHTML='<div class="empty">Choose two workers.</div>';return}
+ const av=assetValue(a),bv=assetValue(b),diff=bv-av;
+ const verdict=Math.abs(diff)<3?"EVEN":diff>8?"STRONG UPGRADE":diff>0?"SLIGHT UPGRADE":diff<-8?"BAD VALUE":"SLIGHT DOWNGRADE";
+ out.innerHTML=`<div class="decision-card ${diff>=0?"success":"warning"}"><div class="row"><div class="decision-title">${a.name} → ${b.name}</div><div class="spacer"></div><span class="badge">${verdict}</span></div>
+ <ul class="list"><li>Outgoing asset value: ${fmt(av)}.</li><li>Incoming asset value: ${fmt(bv)}.</li><li>Net: ${diff>=0?"+":""}${fmt(diff)}.</li><li>${scarcityScore(b)>scarcityScore(a)?"Incoming worker also fills a scarcer roster role.":"No meaningful scarcity advantage on the incoming side."}</li></ul></div>`;
+}
+function developmentPlan(r){
+ const next=r.scoutNext||[];
+ const lines=[];
+ if(r.age<=23)lines.push("Protect reps: developmental/undercard work with strong veterans.");
+ else if(r.companyValue<72)lines.push("Build through controlled TV wins and a defined character role.");
+ else if(r.companyValue<80)lines.push("Midcard program → secondary-title test.");
+ else if(r.companyValue<86)lines.push("Upper-midcard feuds → sustained main-event test.");
+ else lines.push("Already near main-event readiness; focus on popularity and signature programs.");
+ if(r.tag>=r.singles+4)lines.push("A featured tag run is the best developmental bridge.");
+ else lines.push("Keep the long-term path singles-first.");
+ if(next.length)lines.push(`Scouting priority: ${next.join(" → ")}.`);
+ return lines;
+}
+function renderDepthChart(){
+ const out=document.getElementById("depthChart");if(!out)return;
+ const groups=[["RAW Men","RAW","Male"],["RAW Women","RAW","Female"],["SmackDown Men","SmackDown","Male"],["SmackDown Women","SmackDown","Female"]];
+ out.innerHTML=groups.map(([label,brand,gender])=>{
+   const rs=getRoster().filter(r=>r.brand===brand&&r.gender===gender);
+   const tiers=["Franchise / World Champion","Main Event","Upper Midcard","Midcard","Lower Midcard","Undercard","Enhancement"];
+   return `<div class="champ-card"><h3>${label}</h3>${rs.length?tiers.map(t=>{
+     const workers=rs.filter(r=>(rosterRelativePush(r.companyValue,getRoster(),r.id,r.brand,r.gender).tier)===t).sort((a,b)=>b.companyValue-a.companyValue);
+     return workers.length?`<div class="section-title">${t}</div><div>${workers.map(r=>`<span class="badge">${r.name} ${fmt(r.companyValue)}</span>`).join("")}</div>`:"";
+   }).join(""):'<div class="empty">No workers.</div>'}</div>`;
+ }).join("");
+}
+function renderTalentBoards(){
+ const roster=getRoster();
+ const breakout=roster.map(r=>({r,s:clamp((r.companyValue-r.popMid)*1.6+(r.potential-r.companyValue)*1.4+(r.age<=29?8:0))})).filter(x=>x.s>=18).sort((a,b)=>b.s-a.s).slice(0,8);
+ document.getElementById("breakoutBoard").innerHTML=breakout.length?breakout.map(x=>`<div class="rank"><div class="ranknum">↑</div><div><strong>${x.r.name}</strong><div class="roster-meta">Value ${fmt(x.r.companyValue)} · Pop ${fmt(x.r.popMid)} · Potential ${fmt(x.r.potential)}</div></div><div class="rankval">${fmt(x.s)}</div></div>`).join(""):'<div class="empty">No strong breakout signals yet.</div>';
+ const decline=roster.filter(r=>r.age>=34).map(r=>({r,s:clamp((r.age-33)*6+Math.max(0,r.companyValue-r.potential)*2+(r.reliability<75?8:0))})).sort((a,b)=>b.s-a.s).slice(0,8);
+ document.getElementById("declineBoard").innerHTML=decline.length?decline.map(x=>`<div class="rank"><div class="ranknum">↓</div><div><strong>${x.r.name}</strong><div class="roster-meta">Age ${x.r.age} · Current ${fmt(x.r.companyValue)} · Future ${fmt(x.r.potential)}</div></div><div class="rankval">${fmt(x.s)}</div></div>`).join(""):'<div class="empty">No decline-watch workers.</div>';
+ const gates=roster.map(r=>({r,s:clamp(r.reliability*.32+r.ring*.26+r.companyValue*.18+midAttr(r,"psychology")*.16+(r.age>=30?8:0)-Math.max(0,r.companyValue-86))})).filter(x=>x.r.age>=29&&x.r.companyValue>=70).sort((a,b)=>b.s-a.s).slice(0,8);
+ document.getElementById("gatekeeperBoard").innerHTML=gates.map(x=>`<div class="rank"><div class="ranknum">G</div><div><strong>${x.r.name}</strong><div class="roster-meta">Reliable opponent to elevate others</div></div><div class="rankval">${fmt(x.s)}</div></div>`).join("")||'<div class="empty">Not enough veteran depth.</div>';
+ const mentors=roster.filter(r=>r.age>=32).map(r=>({r,s:clamp(midAttr(r,"psychology")*.34+r.reliability*.28+r.ring*.20+r.entertainment*.10+Math.min(8,(r.age-31)*.6))})).sort((a,b)=>b.s-a.s).slice(0,8);
+ document.getElementById("mentorBoard").innerHTML=mentors.map(x=>`<div class="rank"><div class="ranknum">M</div><div><strong>${x.r.name}</strong><div class="roster-meta">Psych ${fmt(midAttr(x.r,"psychology"))} · Reliability ${fmt(x.r.reliability)}</div></div><div class="rankval">${fmt(x.s)}</div></div>`).join("")||'<div class="empty">No mentor candidates yet.</div>';
+ const prospects=roster.filter(r=>r.age<=27&&r.potential>=76).sort((a,b)=>b.potential-a.potential).slice(0,12);
+ document.getElementById("prospectBoard").innerHTML=prospects.length?prospects.map(r=>`<div class="decision-card"><div class="row"><div class="decision-title">${r.name}</div><div class="spacer"></div><span class="badge good">Potential ${fmt(r.potential)}</span></div><ul class="list">${developmentPlan(r).map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join(""):'<div class="empty">No prospects meet the current threshold.</div>';
+ const risk=roster.map(r=>({r,a:bookingRiskScore(r)})).filter(x=>x.a.score>=12).sort((a,b)=>b.a.score-a.a.score).slice(0,10);
+ document.getElementById("riskBoard").innerHTML=risk.length?risk.map(x=>`<div class="rank"><div class="ranknum">!</div><div><strong>${x.r.name}</strong><div class="roster-meta">${x.a.reasons.join(" · ")}</div></div><div class="rankval">${fmt(x.a.score)}</div></div>`).join(""):'<div class="empty">No significant booking-risk flags.</div>';
+ const scarce=[...roster].map(r=>({r,s:scarcityScore(r)})).sort((a,b)=>b.s-a.s).slice(0,10);
+ document.getElementById("scarcityBoard").innerHTML=scarce.map(x=>`<div class="rank"><div class="ranknum">◆</div><div><strong>${x.r.name}</strong><div class="roster-meta">${x.r.brand} · ${x.r.gender} · ${(x.r.archetypes||[]).join(" / ")}</div></div><div class="rankval">${fmt(x.s)}</div></div>`).join("")||'<div class="empty">Add workers to calculate scarcity.</div>';
+}
+function freeAgentScore(f){
+ const c=getCompany(),sizeMult={tiny:.45,small:.65,medium:1,large:1.35,major:1.75}[c.size]||1;
+ const score=clamp(f.company*.29+f.potential*.25+f.star*.13+f.ring*.11+f.ent*.10+f.pop*.08+(f.age<=27?5:0)-(f.age>=36?(f.age-35)*1.3:0));
+ const max=Math.round((score*score*5.25*sizeMult)/500)*500;
+ const ratio=f.ask/Math.max(1,max);
+ const verdict=score>=88&&ratio<=1.15?"MUST SIGN":score>=80&&ratio<=1.05?"GOOD VALUE":ratio<=1.1?"FAIR":ratio<=1.35?"OVERPAY":"PASS";
+ return {score,max,verdict};
+}
+function addFreeAgent(){
+ const f={id:"fa_"+Date.now(),name:document.getElementById("faName").value.trim()||"Unnamed Candidate",age:Number(document.getElementById("faAge").value)||28,ask:Number(document.getElementById("faAsk").value)||0,company:Number(document.getElementById("faCompany").value)||0,potential:Number(document.getElementById("faPotential").value)||0,pop:Number(document.getElementById("faPop").value)||0,star:Number(document.getElementById("faStar").value)||0,ring:Number(document.getElementById("faRing").value)||0,ent:Number(document.getElementById("faEnt").value)||0,gender:document.getElementById("faGender").value,brand:document.getElementById("faBrand").value};
+ const a=freeAgentScore(f);f.score=a.score;f.max=a.max;f.verdict=a.verdict;const list=getFreeAgents();list.push(f);setFreeAgents(list);renderFreeAgents();
+}
+function deleteFreeAgent(id){setFreeAgents(getFreeAgents().filter(f=>f.id!==id));renderFreeAgents()}
+function renderFreeAgents(){
+ const out=document.getElementById("freeAgentBoard");if(!out)return;
+ const list=getFreeAgents().map(f=>({...f,...freeAgentScore(f)})).sort((a,b)=>b.score-a.score);
+ out.innerHTML=list.length?`<div class="section-title">Free Agent Shortlist</div>${list.map((f,i)=>`<div class="rank"><div class="ranknum">${i+1}</div><div><strong>${f.name}</strong><div class="roster-meta">${f.gender} · Ask $${Number(f.ask).toLocaleString()}/mo · Model max ~$${Number(f.max).toLocaleString()}/mo</div></div><div><span class="badge ${f.verdict==="MUST SIGN"||f.verdict==="GOOD VALUE"?"good":f.verdict==="PASS"?"bad":"warn"}">${f.verdict}</span><button class="btn small" onclick="deleteFreeAgent('${f.id}')">×</button></div></div>`).join("")}`:'<div class="empty">No free agents added.</div>';
+}
+function renderTalentOffice(){
+ renderBrandBalance();renderDepthChart();renderTalentBoards();renderFreeAgents();
+}
+function teamBreakup(){
+ const a=byId(document.getElementById("breakupA").value),b=byId(document.getElementById("breakupB").value),out=document.getElementById("breakupResult");if(!a||!b||a.id===b.id){out.innerHTML='<div class="empty">Choose two partners.</div>';return}
+ const team=teamScore(a,b,getCompany()),bestSingle=Math.max(a.singles,b.singles),future=Math.max(a.potential,b.potential),gap=bestSingle-team;
+ let verdict,why;
+ if(team>=bestSingle+5){verdict="KEEP TOGETHER";why="The team is materially more valuable than either featured singles profile."}
+ else if(future>=88&&gap>=-3){verdict="PLAN THE SPLIT";why=`${a.potential>=b.potential?a.name:b.name} has legitimate high-end singles upside.`}
+ else if(gap>=5){verdict="SPLIT";why="The best singles profile now clearly exceeds projected team value."}
+ else {verdict="KEEP FOR NOW";why="There is not enough value gained by breaking the team immediately."}
+ out.innerHTML=`<div class="decision-card ${verdict.includes("KEEP")?"success":"warning"}"><div class="row"><div class="decision-title">${verdict}</div><div class="spacer"></div><div class="decision-score">${fmt(team)}</div></div><ul class="list"><li>Team value: ${fmt(team)}.</li><li>Singles: ${a.name} ${fmt(a.singles)} / ${b.name} ${fmt(b.singles)}.</li><li>${why}</li></ul></div>`;
+}
+function buildStableAround(anchor,pool,size=3,excluded=[]){
+ const group=[anchor];while(group.length<size){
+  const used=new Set([...excluded,...group.map(x=>x.id)]);
+  const c=pool.filter(r=>!used.has(r.id)).map(r=>({r,s:stableCompatibility(anchor,r)+r.companyValue*.25+r.star*.15+r.potential*.08+((anchor.disposition!==r.disposition&&anchor.disposition!=="Either"&&r.disposition!=="Either")?-8:0)})).sort((a,b)=>b.s-a.s)[0];
+  if(!c)break;group.push(c.r);
+ }return group;
+}
+function stableRivalry(){
+ const brand=document.getElementById("rivalryBrand").value,a=byId(document.getElementById("rivalryA").value),b=byId(document.getElementById("rivalryB").value),out=document.getElementById("rivalryResult");
+ if(!a||!b||a.id===b.id){out.innerHTML='<div class="empty">Choose two different leaders.</div>';return}
+ const pool=getRoster().filter(r=>r.brand===brand),ga=buildStableAround(a,pool,3,[b.id]),gb=buildStableAround(b,pool,3,ga.map(x=>x.id));
+ if(ga.length<3||gb.length<3){out.innerHTML='<div class="empty">Not enough brand depth for two 3-person groups.</div>';return}
+ const sa=stableScore(ga),sb=stableScore(gb),rival=clamp((sa+sb)/2*.72+alignmentOpposite(a,b)*18+Math.min(10,Math.abs(sa-sb))*-.35+8);
+ out.innerHTML=`<div class="decision-card ${rival>=84?"success":"warning"}"><div class="row"><div class="decision-title">Faction War</div><div class="spacer"></div><div class="decision-score">${fmt(rival)}</div></div>
+ <div class="grid two" style="margin-top:8px"><div><div class="section-title">${a.name}'s side</div>${ga.map(r=>`<span class="badge">${r.name}</span>`).join("")}</div><div><div class="section-title">${b.name}'s side</div>${gb.map(r=>`<span class="badge">${r.name}</span>`).join("")}</div></div>
+ <ul class="list"><li>${rival>=86?"Major multi-month faction program.":"Useful faction program; keep the story focused."}</li><li>Build toward ${a.name} vs ${b.name}, with members trading wins underneath.</li><li>${alignmentOpposite(a,b)>=.9?"Natural opposing alignments help the rivalry.":"Consider a turn or betrayal to create a clearer emotional divide."}</li></ul></div>`;
+}
+function recordPushSnapshot(){
+ const roster=getRoster();if(!roster.length){alert("No roster to snapshot.");return}
+ const h=getPushHistory(),stamp=new Date().toISOString();
+ roster.forEach(r=>h.push({workerId:r.id,name:r.name,at:stamp,companyValue:r.companyValue,potential:r.potential,pop:r.popMid,currentPush:r.currentPush||"Unknown",recommended:rosterRelativePush(r.companyValue,roster,r.id,r.brand,r.gender).tier}));
+ setPushHistory(h);renderHistory();alert(`Recorded ${roster.length} worker snapshots.`);
+}
+function renderHistory(){
+ const sel=document.getElementById("historyWorker"),out=document.getElementById("historyResult");if(!sel||!out)return;
+ const roster=getRoster(),current=sel.value;
+ sel.innerHTML='<option value="">Select worker history</option>'+roster.map(r=>`<option value="${r.id}" ${String(r.id)===String(current)?"selected":""}>${r.name}</option>`).join("");
+ const id=sel.value;if(!id){out.innerHTML='<div class="empty">Record snapshots over time, then select a worker.</div>';return}
+ const rows=getPushHistory().filter(x=>String(x.workerId)===String(id)).sort((a,b)=>new Date(b.at)-new Date(a.at));
+ if(!rows.length){out.innerHTML='<div class="empty">No snapshots for this worker yet.</div>';return}
+ const newest=rows[0],oldest=rows[rows.length-1],change=newest.companyValue-oldest.companyValue,popChange=newest.pop-oldest.pop;
+ out.innerHTML=`<div class="callout"><strong>Trend:</strong> Company value ${change>=0?"+":""}${fmt(change)} · Popularity ${popChange>=0?"+":""}${fmt(popChange)} across ${rows.length} snapshot${rows.length===1?"":"s"}.</div>
+ ${rows.slice(0,12).map(r=>`<div class="rank"><div class="ranknum">•</div><div><strong>${new Date(r.at).toLocaleDateString()}</strong><div class="roster-meta">${r.currentPush} → model ${r.recommended}</div></div><div class="rankval">${fmt(r.companyValue)}</div></div>`).join("")}`;
+}
+function weeklyOpponent(r,pool,used){
+ return pool.filter(o=>o.id!==r.id&&!used.has(o.id)).map(o=>({o,s:feudScore(r,o)+alignmentOpposite(r,o)*5})).sort((a,b)=>b.s-a.s)[0]?.o;
+}
+function generateWeeklyShow(){
+ const brand=document.getElementById("weeklyBrand").value,length=Number(document.getElementById("weeklyLength").value),weeks=Number(document.getElementById("weeklyWeeks").value)||4,em=document.getElementById("weeklyEmphasis").value,gender=document.getElementById("weeklyGender").value,out=document.getElementById("weeklyResult");
+ let pool=getRoster().filter(r=>r.brand===brand);if(gender!=="Any")pool=pool.filter(r=>r.gender===gender);
+ if(pool.length<6){out.innerHTML='<div class="empty">Add at least six eligible workers to generate a useful show.</div>';return}
+ const top=[...pool].sort((a,b)=>b.companyValue-a.companyValue),used=new Set(),segs=[];
+ const titles=getTitles().filter(t=>t.brand===brand&&(gender==="Any"||t.gender===gender));
+ const champ=byId(titles.find(t=>t.championId)?.championId)||top[0];
+ const challenger=weeklyOpponent(champ,pool,used)||top[1];
+ used.add(champ.id);used.add(challenger.id);
+ segs.push({m:10,title:`Opening confrontation: ${champ.name} / ${challenger.name}`,notes:`Advance the top program. ${weeks<=2?"Go-home intensity: physical angle or decisive stipulation setup.":"Establish the week's stakes without giving away the payoff."}`});
+ const breakout=[...pool].filter(r=>!used.has(r.id)).sort((a,b)=>((b.companyValue-b.popMid)+(b.potential-b.companyValue))-((a.companyValue-a.popMid)+(a.potential-a.companyValue)))[0];
+ if(breakout){const opp=weeklyOpponent(breakout,pool,used);if(opp){used.add(breakout.id);used.add(opp.id);segs.push({m:em==="Match Heavy"?16:12,title:`Momentum match: ${breakout.name} vs ${opp.name}`,notes:`Give ${breakout.name} the stronger presentation; this is a breakout-value spot.`})}}
+ const women=[...pool].filter(r=>r.gender==="Female"&&!used.has(r.id)).sort((a,b)=>b.companyValue-a.companyValue);
+ if(women.length>=2){used.add(women[0].id);used.add(women[1].id);segs.push({m:12,title:`Women's feature: ${women[0].name} vs ${women[1].name}`,notes:`Keep the division visible and advance a title or contender story.`})}
+ const taggers=[...pool].filter(r=>r.tag>=78&&!used.has(r.id)).sort((a,b)=>b.tag-a.tag);
+ if(taggers.length>=4){taggers.slice(0,4).forEach(r=>used.add(r.id));segs.push({m:14,title:`Tag division: ${taggers[0].name} & ${taggers[1].name} vs ${taggers[2].name} & ${taggers[3].name}`,notes:`Use the finish to establish the next team/title direction.`})}
+ const mid=[...pool].filter(r=>!used.has(r.id)).sort((a,b)=>b.companyValue-a.companyValue);
+ if(mid.length>=2){used.add(mid[0].id);used.add(mid[1].id);segs.push({m:em==="Story Heavy"?8:13,title:`Featured match: ${mid[0].name} vs ${mid[1].name}`,notes:`Protect the higher-potential worker unless the story specifically needs the upset.`})}
+ const promo=[...pool].filter(r=>!used.has(r.id)).sort((a,b)=>b.entertainment-a.entertainment)[0];
+ if(promo){used.add(promo.id);segs.push({m:7,title:`Character segment: ${promo.name}`,notes:`Use one of the show's strongest remaining talkers to create a fresh direction.`})}
+ const mainA=challenger,mainB=[...pool].filter(r=>r.id!==champ.id&&r.id!==challenger.id).sort((a,b)=>b.companyValue-a.companyValue)[0];
+ segs.push({m:em==="Match Heavy"?22:18,title:`Main event: ${mainA.name} vs ${mainB.name}`,notes:`Use ${champ.name} in the finish/aftermath to advance the primary program without burning the title match.`});
+ let usedMin=segs.reduce((s,x)=>s+x.m,0),remaining=Math.max(0,length-usedMin);
+ out.innerHTML=`<div class="callout"><strong>${brand} booking philosophy:</strong> ${em} · ${weeks} week${weeks===1?"":"s"} to PLE · ${length} minutes available. Core segments use ${usedMin} minutes; leave ~${remaining} for entrances, commercials, recaps, and flexible angles.</div>
+ ${segs.map((s,i)=>`<div class="segment"><div class="segment-time">${i+1} · ${s.m} min</div><div class="segment-title">${s.title}</div><div class="segment-notes">${s.notes}</div></div>`).join("")}`;
+}
+function championshipScore(r,type){
+ if(type==="World")return r.companyValue*.32+r.star*.25+r.entertainment*.16+r.ring*.15+r.popMid*.12;
+ if(type==="Secondary")return r.ring*.28+r.companyValue*.22+r.potential*.18+r.reliability*.12+r.popMid*.10+r.entertainment*.10;
+ return r.tag*.38+r.reliability*.18+r.ring*.16+r.companyValue*.12+r.star*.08+r.popMid*.08;
+}
+function renderGM(){
+ const roster=getRoster(),sum=document.getElementById("gmSummary");
+ if(!roster.length){
+  sum.innerHTML="Save several workers to unlock roster analysis.";
+  ["releaseList","underratedList","overratedList","needsList","champBoard"].forEach(id=>document.getElementById(id).innerHTML="");
+  return;
+ }
+ const avgCV=avg(roster.map(r=>r.companyValue)),avgAge=avg(roster.map(r=>r.age)),top=[...roster].sort((a,b)=>b.companyValue-a.companyValue)[0];
+ const knownPush=roster.filter(r=>r.currentPush&&r.currentPush!=="Unknown").length;
+ sum.innerHTML=`${roster.length} workers · Average company value <strong>${fmt(avgCV)}</strong> · Average age <strong>${avgAge.toFixed(1)}</strong><br>Roster leader: <strong>${top.name}</strong> (${fmt(top.companyValue)}) · Current push entered for <strong>${knownPush}/${roster.length}</strong> workers`;
+
+ const releases=roster.map(r=>({r,assess:releaseAssessment(r,roster)}))
+   .filter(x=>x.assess.score>=38)
+   .sort((a,b)=>b.assess.score-a.assess.score)
+   .slice(0,10)
+   .map(x=>({...x.r,assess:x.assess}));
+ document.getElementById("releaseList").innerHTML=releases.length?renderDecisionList(releases,"release"):'<div class="empty">No meaningful release candidates right now.</div>';
+
+ const deltas=roster.map(r=>{
+   const d=currentPushDelta(r,roster);return d?{...r,recommended:d.recommended,delta:d.delta}:null;
+ }).filter(Boolean);
+ const underrated=deltas.filter(r=>r.delta>=1).sort((a,b)=>b.delta-a.delta||b.companyValue-a.companyValue).slice(0,10);
+ const overrated=deltas.filter(r=>r.delta<=-1).sort((a,b)=>a.delta-b.delta||a.companyValue-b.companyValue).slice(0,10);
+ document.getElementById("underratedList").innerHTML=underrated.length?renderDecisionList(underrated,"underrated"):'<div class="empty">No underrated workers detected from current push data.</div>';
+ document.getElementById("overratedList").innerHTML=overrated.length?renderDecisionList(overrated,"overrated"):'<div class="empty">No overpushed workers detected from current push data.</div>';
+
+ const scopes=[
+  ["RAW Men",roster.filter(r=>r.brand==="RAW"&&r.gender==="Male")],
+  ["RAW Women",roster.filter(r=>r.brand==="RAW"&&r.gender==="Female")],
+  ["SmackDown Men",roster.filter(r=>r.brand==="SmackDown"&&r.gender==="Male")],
+  ["SmackDown Women",roster.filter(r=>r.brand==="SmackDown"&&r.gender==="Female")]
+ ];
+ document.getElementById("needsList").innerHTML=scopes.map(([label,list])=>`
+  <div class="champ-card"><h3>${label}</h3>
+   ${list.length?rosterNeeds(list).map(n=>`<div class="need"><div class="dot ${n.level}"></div><div>${n.text}</div><div></div></div>`).join(""):'<div class="empty">No workers assigned here yet.</div>'}
+  </div>`).join("");
+
+ const types=["World","Secondary","Tag"];
+ document.getElementById("champBoard").innerHTML=scopes.map(([scopeName,scopeRoster])=>`
+  <div class="champ-card"><h3>${scopeName}</h3>
+   ${scopeRoster.length?types.map(type=>{
+    const list=[...scopeRoster].map(r=>({r,s:championshipScore(r,type)})).sort((a,b)=>b.s-a.s).slice(0,3);
+    return `<div class="section-title">${type}</div>${list.map((x,i)=>`<div class="rank"><div class="ranknum">${i+1}</div><div><strong>${x.r.name}</strong><div class="roster-meta">${x.r.archetypes.join(" / ")}</div></div><div class="rankval">${fmt(x.s)}</div></div>`).join("")}`;
+   }).join(""):'<div class="empty">No workers assigned here yet.</div>'}
+  </div>`).join("");
+}
+
+function tagComplement(a,b){
+ const promoA=a.entertainment, promoB=b.entertainment, ringA=a.ring,ringB=b.ring;
+ const roleBalance=Math.abs((promoA-ringA)-(promoB-ringB));
+ const cover=Math.max(0,12-Math.abs(Math.max(promoA,promoB)-Math.max(ringA,ringB))*.08);
+ const complement=Math.min(10,roleBalance*.18)+cover*.25;
+ const starBoost=Math.max(a.star,b.star)*.05;
+ const youthBalance=(Math.abs(a.age-b.age)<=8?2:0);
+ return complement+starBoost+youthBalance;
+}
+function teamScore(a,b,c){
+ const base=(a.tag+b.tag)/2;
+ const comp=tagComplement(a,b);
+ const divisionBonus=c.tagPriority==="high"?3:c.tagPriority==="low"?-2:0;
+ return clamp(base+comp+divisionBonus);
+}
+function teamAdvice(a,b,score){
+ const lines=[];
+ if(score>=88)lines.push("Elite team opportunity. Strong candidate for a featured or championship-level tag run.");
+ else if(score>=82)lines.push("Strong tag-team fit. Worth a meaningful push.");
+ else if(score>=75)lines.push("Useful team with upside, but not an automatic top-of-division pairing.");
+ else lines.push("Limited team-value gain; keep the pairing situational.");
+ if(a.entertainment>=b.entertainment+8)lines.push(`${a.name} should handle more promo responsibility.`);
+ else if(b.entertainment>=a.entertainment+8)lines.push(`${b.name} should handle more promo responsibility.`);
+ if(a.ring>=b.ring+8)lines.push(`${a.name} should carry more of the in-ring workload.`);
+ else if(b.ring>=a.ring+8)lines.push(`${b.name} should carry more of the in-ring workload.`);
+ if(score>Math.max(a.singles,b.singles)+5)lines.push("The pairing projects as more valuable than either worker's current featured singles profile.");
+ return lines;
+}
+function populateAllToolSelects(){
+ const opts=rosterOptionHTML(true);
+ ["feudA","feudB","matchA","matchB","promoA","promoB","bookWorker","compareA","compareB","tradeA","tradeB","breakupA","breakupB"].forEach(id=>{const el=document.getElementById(id);if(el){const v=el.value;el.innerHTML=opts;if(v)el.value=v}});
+ renderTitleChampionOptions();
+ const rb=document.getElementById("rivalryBrand")?.value||"RAW";
+ const rpool=getRoster().filter(r=>r.brand===rb);
+ ["rivalryA","rivalryB"].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='<option value="">Select leader</option>'+rpool.map(r=>`<option value="${r.id}">${r.name}</option>`).join("")});
+ renderHistory();
+}
+function populateTeamSelects(){
+ const roster=getRoster(),opts=roster.map(r=>`<option value="${r.id}">${r.name} · ${r.brand} · ${r.gender}</option>`).join("");
+ document.getElementById("teamA").innerHTML=opts;document.getElementById("teamB").innerHTML=opts;
+ if(roster.length>1)document.getElementById("teamB").selectedIndex=1;
+}
+function evaluateTeam(){
+ const roster=getRoster(),a=roster.find(r=>r.id===Number(document.getElementById("teamA").value)),b=roster.find(r=>r.id===Number(document.getElementById("teamB").value));
+ const out=document.getElementById("teamResult");if(!a||!b){out.innerHTML='<div class="empty">Save at least two workers first.</div>';return}
+ if(a.id===b.id){out.innerHTML='<div class="empty">Choose two different workers.</div>';return}
+ if(a.brand!==b.brand){out.innerHTML='<div class="empty">These workers are on different brands.</div>';return}
+ if(a.gender!==b.gender){out.innerHTML='<div class="empty">These workers are in different male/female roster groups.</div>';return}
+ const s=teamScore(a,b,getCompany()),advice=teamAdvice(a,b,s);
+ out.innerHTML=`<div class="team-result"><div class="section-title" style="margin-top:0">Projected Team Value</div><div class="big" style="font-size:36px">${fmt(s)}</div><div class="range">${a.name} + ${b.name}</div><ul class="list">${advice.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
+}
+function renderPairings(){
+ const roster=getRoster(),out=document.getElementById("pairings");if(roster.length<2){out.innerHTML='<div class="empty">Save at least two workers.</div>';return}
+ const pairs=[];for(let i=0;i<roster.length;i++)for(let j=i+1;j<roster.length;j++){
+  if(roster[i].brand!==roster[j].brand)continue;
+  if(roster[i].gender!==roster[j].gender)continue;
+  if(roster[i].brand==="Unassigned"||roster[i].gender==="Unspecified")continue;
+  pairs.push({a:roster[i],b:roster[j],s:teamScore(roster[i],roster[j],getCompany())})
+ }
+ pairs.sort((a,b)=>b.s-a.s);
+ out.innerHTML=pairs.slice(0,8).map((p,i)=>`<div class="rank"><div class="ranknum">${i+1}</div><div><strong>${p.a.name} + ${p.b.name}</strong><div class="roster-meta">Singles ${fmt(p.a.singles)}/${fmt(p.b.singles)} · Tag ${fmt(p.a.tag)}/${fmt(p.b.tag)}</div></div><div class="rankval">${fmt(p.s)}</div></div>`).join("");
+}
+
+function getSaveSlots(){return JSON.parse(localStorage.getItem("tewScoutSaveSlotsV22")||"[]")}
+function setSaveSlots(s){localStorage.setItem("tewScoutSaveSlotsV22",JSON.stringify(s))}
+function activeSnapshot(){
+ return {company:getCompany(),roster:getRoster(),extra:getExtraState(),savedAt:new Date().toISOString()};
+}
+function saveProgressSnapshot(silent=false){
+ const snap=activeSnapshot(),slots=getSaveSlots();
+ const base=(snap.company?.name||"TEW Company").trim()||"TEW Company";
+ let id=localStorage.getItem("tewScoutActiveSaveId");
+ if(!id){id="save_"+Date.now();localStorage.setItem("tewScoutActiveSaveId",id)}
+ const idx=slots.findIndex(s=>s.id===id);
+ const item={id,name:base,company:snap.company,roster:snap.roster,extra:snap.extra,savedAt:snap.savedAt};
+ if(idx>=0)slots[idx]=item;else slots.unshift(item);
+ setSaveSlots(slots);
+ renderSaveSlots();
+ if(!silent)alert(`Progress saved: ${base} (${snap.roster.length} workers).`);
+ return id;
+}
+function loadSaveSlot(id){
+ const slot=getSaveSlots().find(s=>s.id===id);if(!slot)return;
+ if(!confirm(`Load ${slot.name}? Your current active company will be saved first.`))return;
+ saveProgressSnapshot(true);
+ setCompany(slot.company||DEFAULT_COMPANY);
+ setRoster(slot.roster||[]);
+ setExtraState(slot.extra||{});
+ localStorage.setItem("tewScoutActiveSaveId",slot.id);
+ setupCompanyUI();renderAllRosterFeatures();populateStableAnchors();showTab("roster");
+ alert(`Loaded ${slot.name}.`);
+}
+function deleteSaveSlot(id){
+ const slot=getSaveSlots().find(s=>s.id===id);if(!slot)return;
+ if(!confirm(`Delete the named save "${slot.name}"? This does not delete the currently active roster unless this is only stored there.`))return;
+ setSaveSlots(getSaveSlots().filter(s=>s.id!==id));
+ if(localStorage.getItem("tewScoutActiveSaveId")===id)localStorage.removeItem("tewScoutActiveSaveId");
+ renderSaveSlots();
+}
+function startNewCompany(){
+ const current=getCompany(),count=getRoster().length;
+ if(!confirm(`Start a new company? ${current.name} and its ${count} workers will be saved first.`))return;
+ saveProgressSnapshot(true);
+ const name=prompt("New company name:","New Company");
+ if(name===null)return;
+ const fresh=JSON.parse(JSON.stringify(DEFAULT_COMPANY));
+ fresh.name=(name||"New Company").trim()||"New Company";
+ setCompany(fresh);setRoster([]);setExtraState({});
+ const id="save_"+Date.now();
+ localStorage.setItem("tewScoutActiveSaveId",id);
+ setSaveSlots([{id,name:fresh.name,company:fresh,roster:[],extra:{titles:[],pushHistory:[],freeAgents:[]},savedAt:new Date().toISOString()},...getSaveSlots()]);
+ setupCompanyUI();renderAllRosterFeatures();populateStableAnchors();renderSaveSlots();showTab("company");
+ alert(`Started ${fresh.name}. Your previous company is still in Career Saves.`);
+}
+function renderSaveSlots(){
+ const out=document.getElementById("saveSlots");if(!out)return;
+ const slots=getSaveSlots(),active=localStorage.getItem("tewScoutActiveSaveId");
+ if(!slots.length){out.innerHTML='<div class="empty">No named career saves yet.</div>';return}
+ out.innerHTML=slots.map(s=>`
+  <div class="save-slot">
+   <div class="row"><div><strong>${s.name}</strong>${s.id===active?' <span class="badge good">Active</span>':''}<div class="roster-meta">${(s.roster||[]).length} workers · Saved ${new Date(s.savedAt).toLocaleString()}</div></div><div class="spacer"></div>
+    <button class="btn small" onclick="loadSaveSlot('${s.id}')">Load</button>
+    <button class="btn small" onclick="deleteSaveSlot('${s.id}')">Delete</button>
+   </div>
+  </div>`).join("");
+}
+function exportBackupData(){
+ const payload={version:"3.0",exportedAt:new Date().toISOString(),activeSaveId:localStorage.getItem("tewScoutActiveSaveId"),company:getCompany(),roster:getRoster(),extra:getExtraState(),saveSlots:getSaveSlots()};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=`TEW_Scout_Backup_${new Date().toISOString().slice(0,10)}.json`;
+ document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+function importBackupData(file){
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   if(!Array.isArray(data.roster))throw new Error("Backup does not contain a roster.");
+   setRoster(data.roster);
+   if(data.company)setCompany(data.company);
+   if(data.extra)setExtraState(data.extra);
+   if(Array.isArray(data.saveSlots))setSaveSlots(data.saveSlots);
+   if(data.activeSaveId)localStorage.setItem("tewScoutActiveSaveId",data.activeSaveId);
+   setupCompanyUI();renderAllRosterFeatures();populateStableAnchors();renderSaveSlots();
+   alert(`Backup restored: ${data.roster.length} active workers.`);
+  }catch(e){alert("Could not import backup: "+e.message)}
+ };
+ reader.readAsText(file);
+}
+function setupCompanyUI(){
+ const c=getCompany();document.getElementById("companyName").value=c.name;document.getElementById("companySize").value=c.size;document.getElementById("companyRegion").value=c.region||"";document.getElementById("rosterTarget").value=c.rosterTarget||40;
+ document.getElementById("agePriority").value=c.agePriority;document.getElementById("popPriority").value=c.popPriority;document.getElementById("pushAggression").value=c.pushAggression;document.getElementById("tagPriority").value=c.tagPriority;
+ const wrap=document.getElementById("companyWeights");wrap.innerHTML="";
+ COMPANY_WEIGHT_FIELDS.forEach(([k,label])=>{
+  const row=document.createElement("div");row.className="slider-row";row.innerHTML=`<div style="font-size:12px;font-weight:800">${label}</div><input id="w_${k}" type="range" min="1" max="10" value="${c.weights[k]||5}"><div id="wv_${k}" class="slider-value">${c.weights[k]||5}</div>`;wrap.appendChild(row);
+  row.querySelector("input").addEventListener("input",e=>document.getElementById("wv_"+k).textContent=e.target.value);
+ });
+ document.getElementById("headerCompany").textContent=c.name;
+ renderSaveSlots();
+}
+function saveCompany(){
+ const weights={};for(const [k] of COMPANY_WEIGHT_FIELDS)weights[k]=Number(document.getElementById("w_"+k).value);
+ const c={name:document.getElementById("companyName").value.trim()||"My Promotion",size:document.getElementById("companySize").value,region:document.getElementById("companyRegion").value.trim(),rosterTarget:Number(document.getElementById("rosterTarget").value)||40,agePriority:document.getElementById("agePriority").value,popPriority:document.getElementById("popPriority").value,pushAggression:document.getElementById("pushAggression").value,tagPriority:document.getElementById("tagPriority").value,weights};
+ setCompany(c);document.getElementById("headerCompany").textContent=c.name;renderAllRosterFeatures();alert("Company profile saved.");
+}
+
+function buildAttrs(){
+ const wrap=document.getElementById("attributes");
+ ATTRS.forEach(([k,label])=>{const row=document.createElement("div");row.className="attr-row";row.innerHTML=`<div class="attr-name">${label}</div><input id="${k}Low" type="number" inputmode="numeric" min="0" max="100" placeholder="Low"><input id="${k}High" type="number" inputmode="numeric" min="0" max="100" placeholder="High">`;wrap.appendChild(row)})
+}
+function loadSample(){
+ document.getElementById("name").value="Sample Prospect";document.getElementById("age").value=24;document.getElementById("disposition").value="Babyface";document.getElementById("division").value="Flexible";document.getElementById("brand").value="RAW";document.getElementById("gender").value="Male";document.getElementById("currentPush").value="Midcard";
+ for(const [k] of ATTRS){document.getElementById(k+"Low").value=SAMPLE[k][0];document.getElementById(k+"High").value=SAMPLE[k][1]}
+}
+function clearWorker(){
+ document.getElementById("name").value="";document.getElementById("age").value=28;document.getElementById("currentPush").value="Unknown";
+ for(const [k] of ATTRS){document.getElementById(k+"Low").value="";document.getElementById(k+"High").value=""}
+ document.getElementById("results").classList.add("hidden");
+}
+function showTab(name){
+ document.querySelectorAll("section[id^='view-']").forEach(s=>s.classList.add("hidden"));document.getElementById("view-"+name).classList.remove("hidden");
+ document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===name));
+ if(name==="roster")renderRoster();
+ if(name==="gm")renderGM();
+ if(name==="creative"){populateAllToolSelects();renderTitlePlanner();}
+ if(name==="talent"){populateAllToolSelects();renderTalentOffice();}
+ if(name==="teams"){populateTeamSelects();populateAllToolSelects();renderPairings();}
+ if(name==="stables"){populateStableAnchors();populateAllToolSelects();}
+ if(name==="weekly"){populateAllToolSelects();renderHistory();}
+ if(name==="company"){setupCompanyUI();renderSaveSlots();}
+}
+function renderAllRosterFeatures(){renderRoster();renderGM();populateTeamSelects();renderPairings();populateStableAnchors();populateAllToolSelects();renderSaveSlots();renderTitlePlanner();renderTalentOffice()}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>showTab(t.dataset.tab));
+document.getElementById("analyzeBtn").onclick=evaluateWorker;
+document.getElementById("clearBtn").onclick=clearWorker;
+document.getElementById("fillSample").onclick=loadSample;
+document.getElementById("rosterSort").onchange=renderRoster;
+document.getElementById("rosterBrandFilter").onchange=renderRoster;
+document.getElementById("rosterGenderFilter").onchange=renderRoster;
+document.getElementById("teamBtn").onclick=evaluateTeam;
+document.getElementById("saveCompany").onclick=saveCompany;
+document.getElementById("stableBtn").onclick=generateStableIdeas;
+["stableBrand","stableAlignment","stableGender"].forEach(id=>document.getElementById(id).onchange=populateStableAnchors);
+document.getElementById("saveProgress").onclick=()=>saveProgressSnapshot(false);
+document.getElementById("newCompany").onclick=startNewCompany;
+document.getElementById("exportBackup").onclick=exportBackupData;
+document.getElementById("importBackupBtn").onclick=()=>document.getElementById("importBackupFile").click();
+document.getElementById("importBackupFile").onchange=e=>{if(e.target.files?.[0])importBackupData(e.target.files[0]);e.target.value="";};
+document.getElementById("feudBtn").onclick=renderFeud;
+document.getElementById("matchBtn").onclick=renderMatchPrediction;
+document.getElementById("promoBtn").onclick=renderPromoPrediction;
+document.getElementById("bookWorkerBtn").onclick=renderBookWorker;
+document.getElementById("compareBtn").onclick=renderComparison;
+document.getElementById("tradeBtn").onclick=renderTrade;
+document.getElementById("breakupBtn").onclick=teamBreakup;
+document.getElementById("rivalryBtn").onclick=stableRivalry;
+document.getElementById("weeklyBtn").onclick=generateWeeklyShow;
+document.getElementById("recordSnapshotBtn").onclick=recordPushSnapshot;
+document.getElementById("historyWorker").onchange=renderHistory;
+document.getElementById("addFreeAgentBtn").onclick=addFreeAgent;
+document.getElementById("addTitleBtn").onclick=addOrUpdateTitle;
+["titleBrand","titleGender"].forEach(id=>document.getElementById(id).onchange=renderTitleChampionOptions);
+document.getElementById("rivalryBrand").onchange=populateAllToolSelects;
+
+
+buildAttrs();
+if(!localStorage.getItem("tewScoutActiveSaveId"))localStorage.setItem("tewScoutActiveSaveId","save_"+Date.now());
+setupCompanyUI();renderAllRosterFeatures();renderSaveSlots();populateAllToolSelects();renderTitlePlanner();renderTalentOffice();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+</script>
+</body>
+</html>
