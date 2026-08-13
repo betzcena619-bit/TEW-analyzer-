@@ -47,3 +47,4 @@ Named career saves and JSON backups now also include:
 
 ## Important
 The model is a heuristic front-office assistant. Calibrate thresholds against your actual TEW save as you add more workers.
+TEW SCOUT MOBILE V3
